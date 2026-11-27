@@ -11,4 +11,4 @@
 - Explain important technical decisions in beginner-friendly language.
 - Run the available tests before completing tasks and keep documentation up to date.
 - Only claim Roblox Studio playtesting when it actually occurred.
-- Implement new game features only when explicitly requested. Phase 1 is development infrastructure only.
+- Implement new game features only when explicitly requested. This milestone ends after the Phase 2 world foundation. Begin the Phase 3 starter hotel only after approval.

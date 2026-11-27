@@ -1,4 +1,4 @@
-# Phase 2 technical standards
+# Project technical standards
 
 Implement features only when requested. The folders establish ownership and replication boundaries for later work.
 
@@ -17,10 +17,12 @@ Implement features only when requested. The folders establish ownership and repl
 
 Rojo folder mappings control where code appears in Roblox. Use `.client.luau` for client scripts, `.server.luau` for server scripts, and `.luau` for ModuleScripts. Client-replicated folders are accessible to players. Use shared configuration for public values and put server-only settings in `src/server/Config/`.
 
-## Phase 2 readiness checklist
+## Private build readiness
 
 - [ ] The scaffold is on GitHub and the selected Codex environment uses its branch.
-- [ ] The cloud setup, standalone checks, and empty place build pass.
+- [ ] The cloud setup, standalone checks, and Monster City place build pass.
 - [ ] A GitHub Actions run succeeds and its place artifact can be downloaded.
 - [ ] The private deployment succeeds and the owner can join the place from a supported phone.
 - [ ] The first gameplay task has explicit scope and acceptance criteria.
+
+See the [current city architecture](TECHNICAL_ARCHITECTURE.md) and [verification checklist](TESTING.md).

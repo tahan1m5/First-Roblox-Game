@@ -1,6 +1,6 @@
-# First Roblox Game
+# Run a Monster Hotel!
 
-Phase 1 provides a cloud-first toolchain and an empty Roblox place. You can edit files, run checks, and build a place in Codex Cloud with no developer tools installed on your laptop.
+Restore and run a supernatural hotel in Monster City. The current build establishes the shared city, arrivals, six assignable hotel plots, and day-and-night lighting. You can edit, test and build in Codex Cloud, then use the Roblox mobile app for private engine testing.
 
 ## Start in Codex Cloud
 
@@ -39,4 +39,12 @@ The validated place is written to `build/First-Roblox-Game.rbxl`. For engine tes
 | `.github/workflows/` | Automated validation, place artifacts, and manual private deployment |
 | `build/` | Generated places, ignored by Git |
 
-`default.project.json` maps these folders to Roblox services. Workspace and Lighting are present in the place for future work. Empty source directories use `.gitkeep` so Git records their layout. The [technical standards](docs/architecture.md) explain how to add features when Phase 2 begins.
+`default.project.json` maps these folders to Roblox services. Workspace defines the arrival spawn and streams the city. Lighting provides the city atmosphere. Source directories reserved for later phases use `.gitkeep` so Git records their layout. The [technical standards](docs/architecture.md) guide future changes to the city foundation.
+
+## Project documents
+
+- [Game design](docs/GAME_DESIGN.md) and [development roadmap](docs/DEVELOPMENT_ROADMAP.md)
+- [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md) and [data schema](docs/DATA_SCHEMA.md)
+- [Art direction and generated city preview](docs/ART_DIRECTION.md)
+- [Test plan and mobile playtest checklist](docs/TESTING.md)
+- [Implementation progress](PROGRESS.md)

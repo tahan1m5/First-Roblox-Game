@@ -1,12 +1,69 @@
 {
-  "name": "First-Roblox-Game",
+  "name": "Run a Monster Hotel!",
   "tree": {
     "$className": "DataModel",
     "Workspace": {
-      "$className": "Workspace"
+      "$className": "Workspace",
+      "$properties": {
+        "StreamingEnabled": true,
+        "StreamingMinRadius": 64,
+        "StreamingTargetRadius": 160
+      },
+      "CityArrival": {
+        "$className": "SpawnLocation",
+        "$properties": {
+          "Anchored": true,
+          "Neutral": true,
+          "Enabled": true,
+          "Duration": 0,
+          "Transparency": 1,
+          "Size": [
+            12,
+            1,
+            8
+          ],
+          "CastShadow": false,
+          "CFrame": [
+            0,
+            0.25,
+            112,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      }
     },
     "Lighting": {
-      "$className": "Lighting"
+      "$className": "Lighting",
+      "$properties": {
+        "TimeOfDay": "16:30:00"
+      },
+      "CityHaze": {
+        "$className": "Atmosphere",
+        "$properties": {
+          "Density": 0.19,
+          "Offset": 0.15,
+          "Color": [
+            0.74,
+            0.67,
+            0.83
+          ],
+          "Decay": [
+            0.48,
+            0.39,
+            0.62
+          ],
+          "Haze": 0.72,
+          "Glare": 0.06
+        }
+      }
     },
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",

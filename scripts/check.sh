@@ -11,10 +11,11 @@ selene validate-config
 selene validate-config --stdin < tests/selene.toml
 selene src
 selene --config tests/selene.toml tests
-# Also exercise Roblox globals while the runtime source directories are empty.
-printf 'local runService = game:GetService("RunService")\nassert(runService ~= nil, "RunService is required")\n' | selene -
 
 printf '\nStandalone Luau type check and execution\n'
-luau-analyze tests/smoke.luau
+luau-analyze tests/smoke.luau tests/city-logic.luau
 luau tests/smoke.luau
 lune run tests/smoke.luau
+luau tests/city-logic.luau
+lune run tests/city-logic.luau
+lune run tests/city-geometry.luau
