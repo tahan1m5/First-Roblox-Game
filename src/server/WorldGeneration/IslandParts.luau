@@ -210,6 +210,10 @@ local function build(
 
 	local function placePad(pad: Pad, isLot: boolean)
 		local group = model(districtModels[pad.district], pad.id)
+		if pad.id == "MarketSquare" then
+			-- Keep the small spawn surface available even while other models stream.
+			group.ModelStreamingMode = native.Enum.ModelStreamingMode.Persistent
+		end
 		group:SetAttribute("Use", pad.kind)
 		group:SetAttribute("CentreX", pad.x)
 		group:SetAttribute("CentreZ", pad.z)

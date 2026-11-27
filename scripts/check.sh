@@ -4,13 +4,13 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 source scripts/env.sh
 
 printf '\nStyLua formatting\n'
-stylua --check src tests
+stylua --check src tests scripts
 
 printf '\nSelene static analysis\n'
 selene validate-config
 selene validate-config --stdin < tests/selene.toml
 selene src
-selene --config tests/selene.toml tests
+selene --config tests/selene.toml tests scripts
 
 printf '\nStandalone Luau type check and execution\n'
 luau-analyze tests/smoke.luau tests/island-layout.luau

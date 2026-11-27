@@ -1,6 +1,6 @@
 # Darling Kingdom technical architecture
 
-Rojo maps `src/client` to `StarterPlayerScripts.Client`, `src/server` to `ServerScriptService.Server`, and `src/shared` and `src/assets` to `ReplicatedStorage.Shared` and `ReplicatedStorage.Assets`. Workspace enables Roblox instance streaming. The server generates the island once per session from a deterministic layout, then enables standard player spawning. Layout, road geometry, Terrain, and modular parts have separate responsibilities. [Island coordinates](ISLAND_LAYOUT.md)
+Rojo maps `src/client` to `StarterPlayerScripts.Client`, `src/server` to `ServerScriptService.Server`, and `src/shared` and `src/assets` to `ReplicatedStorage.Shared` and `ReplicatedStorage.Assets`. Workspace enables Roblox instance streaming. The build packages the static island models. The market spawn floor stays available while the server generates native Terrain from the deterministic layout, starting around the village. Standard Roblox spawning is independent of Terrain generation. Layout, road geometry, Terrain, and modular parts have separate responsibilities. [Island coordinates](ISLAND_LAYOUT.md)
 
 | Boundary | Role |
 | --- | --- |
