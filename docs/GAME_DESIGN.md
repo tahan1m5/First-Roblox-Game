@@ -4,4 +4,4 @@ Darling Kingdom is a historical romantic dark fantasy RPG. Its creative directio
 
 Design for readable silhouettes, legible typography, and clear emotional and interaction cues. Present the same narrative information to phone, tablet, and PC players. Plan for touch input and smaller viewports before designing interface layouts.
 
-This document establishes the project's identity. The current deliverable is a clean Roblox foundation. Setting geography, story, characters, rules, and monetization remain open for separately approved design work.
+This document establishes the project's identity. The first world phase establishes the island geography and district layout. Story, characters, gameplay rules, and monetization remain open for separately approved design work. [Island layout](ISLAND_LAYOUT.md)

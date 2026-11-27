@@ -11,4 +11,4 @@
 - Explain important technical decisions in beginner-friendly language.
 - Run the available tests before completing tasks and keep documentation up to date.
 - Only claim Roblox Studio playtesting when it actually occurred.
-- Implement new game features only when explicitly requested. Darling Kingdom is a historical romantic dark fantasy RPG. The current scope is the technical foundation.
+- Implement new game features only when explicitly requested. Darling Kingdom is a historical romantic dark fantasy RPG. The current scope covers the technical foundation and the Phase 1A/1B island layout, terrain, navigation, and basic landscaping. Detailed buildings, interiors, gameplay, and UI require separate approval.

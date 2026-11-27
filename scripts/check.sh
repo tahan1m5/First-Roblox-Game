@@ -13,6 +13,8 @@ selene src
 selene --config tests/selene.toml tests
 
 printf '\nStandalone Luau type check and execution\n'
-luau-analyze tests/smoke.luau
+luau-analyze tests/smoke.luau tests/island-layout.luau
 luau tests/smoke.luau
 lune run tests/smoke.luau
+luau tests/island-layout.luau
+lune run tests/island-terrain.luau

@@ -5,11 +5,76 @@
     "Workspace": {
       "$className": "Workspace",
       "$properties": {
-        "StreamingEnabled": true
+        "StreamingEnabled": true,
+        "StreamingMinRadius": 128,
+        "StreamingTargetRadius": 320
+      },
+      "VillageSpawn": {
+        "$className": "SpawnLocation",
+        "$properties": {
+          "Anchored": true,
+          "Neutral": true,
+          "Enabled": true,
+          "Duration": 0,
+          "Transparency": 1,
+          "Size": [
+            12,
+            1,
+            12
+          ],
+          "CFrame": [
+            -48,
+            47.85,
+            800,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "CastShadow": false
+        }
       }
     },
     "Lighting": {
-      "$className": "Lighting"
+      "$className": "Lighting",
+      "$properties": {
+        "TimeOfDay": "15:20:00",
+        "Brightness": 2,
+        "Ambient": [
+          0.49,
+          0.43,
+          0.46
+        ],
+        "OutdoorAmbient": [
+          0.58,
+          0.56,
+          0.55
+        ]
+      },
+      "CoastalHaze": {
+        "$className": "Atmosphere",
+        "$properties": {
+          "Density": 0.18,
+          "Offset": 0.08,
+          "Color": [
+            0.78,
+            0.77,
+            0.78
+          ],
+          "Decay": [
+            0.58,
+            0.53,
+            0.65
+          ],
+          "Haze": 0.45,
+          "Glare": 0.09
+        }
+      }
     },
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",

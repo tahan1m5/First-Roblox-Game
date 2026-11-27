@@ -1,6 +1,6 @@
 # Darling Kingdom
 
-Darling Kingdom is a historical romantic dark fantasy RPG for Roblox. This repository contains the technical foundation. World building and gameplay will start in separately approved changes.
+Darling Kingdom is a historical romantic dark fantasy RPG for Roblox. Phase 1A and 1B establish the island terrain, roads, bridges, district reservations, and village spawn. Detailed buildings, interiors, and gameplay are future phases.
 
 ## Start in Codex Cloud
 
@@ -29,6 +29,7 @@ Rojo builds the Darling Kingdom place at `build/First-Roblox-Game.rbxl`, the pat
 
 The checked-in folder placeholders keep the Rojo mappings ready as source is added.
 
+- [Island coordinates and generated map](docs/ISLAND_LAYOUT.md)
 - [Creative direction](docs/GAME_DESIGN.md)
 - [Technical architecture and device support](docs/architecture.md)
 - [Cloud development guide](docs/development.md)

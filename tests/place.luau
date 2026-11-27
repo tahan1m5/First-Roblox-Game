@@ -3,6 +3,7 @@
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
+local Layout = require("../src/server/Config/IslandLayout")
 
 local path = assert(process.args[1], "pass the generated .rbxl path")
 local place = roblox.deserializePlace(fs.readFile(path))
@@ -15,7 +16,19 @@ end
 
 local workspace = expectChild(place, "Workspace", "Workspace") :: Workspace
 assert(workspace.StreamingEnabled, "Workspace streaming must be enabled")
-expectChild(place, "Lighting", "Lighting")
+local spawn = expectChild(workspace, "VillageSpawn", "SpawnLocation") :: SpawnLocation
+assert(spawn.Neutral and spawn.Anchored and spawn.Enabled, "The village spawn must be usable")
+local spawnPosition = spawn.CFrame.Position
+assert(
+	spawnPosition.X == Layout.Spawn.x and spawnPosition.Z == Layout.Spawn.z,
+	"Spawn must match the village plan"
+)
+assert(
+	math.abs((spawnPosition.Y + spawn.Size.Y / 2) - Layout.Spawn.y) < 0.5,
+	"Spawn is not aligned to the square"
+)
+local light = expectChild(place, "Lighting", "Lighting")
+expectChild(light, "CoastalHaze", "Atmosphere")
 
 local replicated = expectChild(place, "ReplicatedStorage", "ReplicatedStorage")
 local shared = expectChild(replicated, "Shared", "Folder")
@@ -32,6 +45,13 @@ local server = expectChild(serverScripts, "Server", "Folder")
 for _, name in { "Config", "Persistence", "Systems", "WorldGeneration", "Utilities" } do
 	expectChild(server, name, "Folder")
 end
+
+expectChild(server, "Island", "Script")
+local world = expectChild(server, "WorldGeneration", "Folder")
+expectChild(world, "IslandTerrain", "ModuleScript")
+expectChild(world, "RoadNetwork", "ModuleScript")
+expectChild(world, "IslandParts", "ModuleScript")
+expectChild(expectChild(server, "Config", "Folder"), "IslandLayout", "ModuleScript")
 
 local starterPlayer = expectChild(place, "StarterPlayer", "StarterPlayer")
 local playerScripts = expectChild(starterPlayer, "StarterPlayerScripts", "StarterPlayerScripts")

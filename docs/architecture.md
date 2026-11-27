@@ -1,6 +1,6 @@
 # Darling Kingdom technical architecture
 
-Rojo maps `src/client` to `StarterPlayerScripts.Client`, `src/server` to `ServerScriptService.Server`, and `src/shared` and `src/assets` to `ReplicatedStorage.Shared` and `ReplicatedStorage.Assets`. Workspace enables Roblox instance streaming as a baseline for low-memory devices. The foundation has no world content or runtime scripts.
+Rojo maps `src/client` to `StarterPlayerScripts.Client`, `src/server` to `ServerScriptService.Server`, and `src/shared` and `src/assets` to `ReplicatedStorage.Shared` and `ReplicatedStorage.Assets`. Workspace enables Roblox instance streaming. The server generates the island once per session from a deterministic layout, then enables standard player spawning. Layout, road geometry, Terrain, and modular parts have separate responsibilities. [Island coordinates](ISLAND_LAYOUT.md)
 
 | Boundary | Role |
 | --- | --- |
