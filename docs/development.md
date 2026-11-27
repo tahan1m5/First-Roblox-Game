@@ -41,17 +41,13 @@ For the first upload from the empty repository, review `git status`, stage the P
 4. Stage intended files with `git add <files>`. Commit with `git commit -m "Describe the change"`, push the branch, and open a pull request in GitHub.
 5. Review the automated checks before merging. Keep build artifacts, tool caches, credentials, and private player data out of Git.
 
-The standalone Luau and Lune tests exercise portable code. Lune also decodes the built place and checks the Roblox service and folder layout. Roblox physics, rendering, real player replication, device performance, and platform services require a Studio or Roblox runtime test.
+The standalone Luau and Lune tests exercise portable code. Lune also decodes the built place and checks the Roblox service and folder layout. Roblox physics, rendering, real player replication, device performance, and platform services require a Roblox runtime test. Play on an actual phone for mobile behavior and performance.
 
-## Download and open a build
+## Play on your phone or download a build
 
-Once the workflow is on GitHub, open the repository's **Actions** tab, select **Validate and build Roblox place**, and open a successful run. Under **Artifacts**, download **first-roblox-game-place**, extract the zip, and open **First-Roblox-Game.rbxl** from Roblox Studio. Sign in to GitHub with access to the repository. The workflow retains artifacts for seven days. Run it again from **Run workflow** on a branch with the workflow if the artifact expired. The workflow validates builds and uploads artifacts to GitHub. Publishing an experience to Roblox is a separate, manual operation. [GitHub artifact downloads](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
+Follow the [private mobile playtesting guide](private-mobile-playtesting.md) to configure an existing private Roblox experience, run the manual GitHub Actions deployment, and join it in the Roblox mobile app. The deployment publishes the place version and checks the private audience before uploading.
 
-For a cloud-built place before CI runs, download `build/First-Roblox-Game.rbxl` from the Codex workspace if your client provides file download. Roblox Studio is needed on a supported Windows or macOS machine only for engine work. Use a supported machine that can run Studio comfortably if your laptop struggles. [Roblox Studio requirements](https://create.roblox.com/docs/studio/setup)
-
-### Optional Rojo synchronization
-
-The place-file workflow needs only Studio on the desktop. For live sync on a supported Studio machine, install the matching Rojo 7.7.1 desktop CLI and Studio plugin, put a copy of the checkout on that machine, and run `rojo serve default.project.json --address 127.0.0.1` from the checkout. In a test place, open the Studio **Plugins** tab, open Rojo, and connect to the local server. Keep the server bound to loopback. A Studio plugin on your laptop cannot reach Codex Cloud's loopback address. Use the built place when the checkout and Studio are on different machines. [Rojo installation and sync](https://rojo.space/docs/v7/getting-started/installation/)
+To download a binary for inspection or backup, open the repository's **Actions** tab, select **Validate and build Roblox place**, and open a successful run. Under **Artifacts**, click **first-roblox-game-place** and extract `First-Roblox-Game.rbxl`. Artifacts are retained for seven days. Run the validation workflow again from **Run workflow** to regenerate the build. [GitHub artifact downloads](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
 
 ## Troubleshooting
 
@@ -64,6 +60,6 @@ The place-file workflow needs only Studio on the desktop. For live sync on a sup
 | Syntax, format, or lint failure | Read the first file and line in the output, fix it, then rerun checks. |
 | Rojo cannot find a folder | Check `default.project.json`, filename case, and the empty-folder placeholders. |
 | Workflow passed but the artifact is missing | Check access, retention time, and that you opened the correct successful run. |
-| Studio sync fails | Use a matching plugin and CLI from the same release. Ensure Studio and the server are on the same machine and read the Rojo console output. |
+| Private deployment or mobile join fails | See [deployment troubleshooting](private-mobile-playtesting.md#troubleshooting). |
 
 Review GitHub Actions usage for your account before enabling recurring private-repository builds. This project assumes the included runner allowance and provisions no paid services.

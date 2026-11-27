@@ -1,0 +1,47 @@
+name: Deploy to private Roblox test
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_private:
+        description: I confirmed this is the private test experience
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: private-roblox-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && inputs.confirm_private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: roblox-private-test
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Install pinned tools
+        run: bash scripts/setup.sh
+
+      - name: Check code and deployment logic
+        run: |
+          bash scripts/check.sh
+          python3 -m unittest discover -s tests -p test_publish_private.py
+
+      - name: Build and inspect Roblox place
+        run: bash scripts/build.sh
+
+      - name: Publish and verify private Roblox place
+        env:
+          ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_OPEN_CLOUD_API_KEY }}
+          ROBLOX_UNIVERSE_ID: ${{ vars.ROBLOX_UNIVERSE_ID }}
+          ROBLOX_PLACE_ID: ${{ vars.ROBLOX_PLACE_ID }}
+        run: python3 scripts/publish-private.py

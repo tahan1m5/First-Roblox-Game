@@ -24,6 +24,9 @@ jobs:
       - name: Check formatting, lint, and standalone Luau tests
         run: bash scripts/check.sh
 
+      - name: Check private deployment logic without credentials
+        run: python3 -m unittest discover -s tests -p test_publish_private.py
+
       - name: Validate Rojo project and build Roblox place
         run: bash scripts/build.sh
 

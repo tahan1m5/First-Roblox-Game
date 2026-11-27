@@ -1,6 +1,7 @@
 # Project instructions
 
 - Work cloud-first. The developer has a slow laptop with 4 GB RAM. Run editing, installs, checks and builds in Codex Cloud whenever possible.
+- Keep the development toolchain off the laptop. Deploy to a private test experience from GitHub Actions and use the Roblox mobile app for engine playtesting. Keep public access disabled.
 - Never use Blender. Prefer Roblox-native and code-generated assets.
 - Optimize for low-end computers and mobile devices. Prioritize performance when designing VFX.
 - Use modular, maintainable Luau and prefer types where practical.

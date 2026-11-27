@@ -12,7 +12,7 @@ bash scripts/check.sh
 bash scripts/build.sh
 ```
 
-The validated place is written to `build/First-Roblox-Game.rbxl`. Open it with Roblox Studio when you need to inspect or playtest it. Read the [cloud and Studio guide](docs/development.md) for setup settings, Git, CI artifacts, and troubleshooting.
+The validated place is written to `build/First-Roblox-Game.rbxl`. For engine testing, [deploy privately and play on your phone](docs/private-mobile-playtesting.md). Read the [cloud development guide](docs/development.md) for setup settings, Git, CI artifacts, and troubleshooting.
 
 ## Directory layout
 
@@ -36,7 +36,7 @@ The validated place is written to `build/First-Roblox-Game.rbxl`. Open it with R
 | `tests/` | Standalone Luau and place-file checks |
 | `scripts/` | Tool installation, activation, checks, and builds |
 | `docs/` | Development guide and technical standards |
-| `.github/workflows/` | Automated validation and place artifact upload |
+| `.github/workflows/` | Automated validation, place artifacts, and manual private deployment |
 | `build/` | Generated places, ignored by Git |
 
 `default.project.json` maps these folders to Roblox services. Workspace and Lighting are present in the place for future work. Empty source directories use `.gitkeep` so Git records their layout. The [technical standards](docs/architecture.md) explain how to add features when Phase 2 begins.

@@ -13,7 +13,7 @@ Implement features only when requested. The folders establish ownership and repl
 | Multiplayer and security | Assume clients can send arbitrary inputs. Validate inputs and permissions on the server, rate limit requests, and keep authoritative state on the server. Inventory, progression, and currency updates belong to server systems. Keep secrets and private logic out of replicated storage. |
 | Persistence | Separate persistence from gameplay, plan for schema versions, throttling and retries, and test with disposable data. Keep private player data out of logs and Git. |
 | Performance | Measure frame time, memory, replication, and rendered instance count on representative desktop and mobile devices. Clean up instances, connections, tasks, and caches when ownership ends. |
-| Code and tests | Prefer typed Luau, small modules, explicit ownership, and pure logic where practical. Use Lune for portable tests. Use Studio for engine APIs, server/client behavior, and device checks. |
+| Code and tests | Prefer typed Luau, small modules, explicit ownership, and pure logic where practical. Use Lune for portable tests. Deploy privately and test on the Roblox mobile app for engine APIs, server/client behavior, and device checks. |
 
 Rojo folder mappings control where code appears in Roblox. Use `.client.luau` for client scripts, `.server.luau` for server scripts, and `.luau` for ModuleScripts. Client-replicated folders are accessible to players. Use shared configuration for public values and put server-only settings in `src/server/Config/`.
 
@@ -22,5 +22,5 @@ Rojo folder mappings control where code appears in Roblox. Use `.client.luau` fo
 - [ ] The scaffold is on GitHub and the selected Codex environment uses its branch.
 - [ ] The cloud setup, standalone checks, and empty place build pass.
 - [ ] A GitHub Actions run succeeds and its place artifact can be downloaded.
-- [ ] A supported Studio machine opens the empty place and is available for future engine testing.
+- [ ] The private deployment succeeds and the owner can join the place from a supported phone.
 - [ ] The first gameplay task has explicit scope and acceptance criteria.
