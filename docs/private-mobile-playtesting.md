@@ -1,6 +1,6 @@
-# Deploy privately and playtest on your phone
+# Darling Kingdom private deployment
 
-Use Codex Cloud to edit, check and build the game. GitHub Actions sends the validated build to Roblox. The Roblox mobile app runs the actual game. Your laptop only needs a browser.
+Use Codex Cloud to edit, check and build the game. GitHub Actions sends the validated build to Roblox. The Roblox client on each supported device runs the actual game. Your development laptop only needs a browser.
 
 ## 1. Get an existing private test experience
 
@@ -8,7 +8,7 @@ Use Codex Cloud to edit, check and build the game. GitHub Actions sends the vali
 2. Open the experience and go to **Publish settings → Manage Audience → Manage access**. Keep it in **Playtest**, with access limited to yourself or people you explicitly invite. Leave **Public**, including **Friends** under Public, disabled. Click **Save Changes** if you changed anything. Start by using the same Roblox account on your phone. [Roblox audience settings](https://create.roblox.com/docs/production/publishing/publish-games-and-places#target-audience)
 3. In the experience sidebar, open **Configurations → Places** and click the start place. In an address like `https://create.roblox.com/dashboard/creations/experiences/123/places/456/configure`, `123` is your **Universe ID** and `456` is your **Place ID**. Save both numbers for step 3. Roblox's deployment workflow checks that the place is the start place and phone support is enabled.
 
-If you have no suitable experience, the documented Open Cloud API updates an existing place. Roblox's official creation guide uses Studio for the first publish. The supported fallback is a one-time session on a borrowed or otherwise available Windows or macOS computer that already has Studio. Sign in as yourself, choose a template under **Open a Template**, click **File → Publish**, name it `First Roblox Game - Private Test`, and click **Save**. Leave the audience on **Playtest** and sign out on that computer when finished. Then return to step 1. You can skip this session if you already have a suitable private experience. A completely Studio-free first creation from an account with no existing place is unverified. [Roblox creation guide](https://create.roblox.com/docs/production/publishing/publish-games-and-places) · [Open Cloud publishing guide](https://create.roblox.com/docs/cloud/guides/usage-place-publishing)
+If you have no suitable experience, the documented Open Cloud API updates an existing place. Roblox's official creation guide uses Studio for the first publish. The supported fallback is a one-time session on a borrowed or otherwise available Windows or macOS computer that already has Studio. Sign in as yourself, choose a template under **Open a Template**, click **File → Publish**, name it `Darling Kingdom - Private Test`, and click **Save**. Leave the audience on **Playtest** and sign out on that computer when finished. Then return to step 1. You can skip this session if you already have a suitable private experience. A completely Studio-free first creation from an account with no existing place is unverified. [Roblox creation guide](https://create.roblox.com/docs/production/publishing/publish-games-and-places) · [Open Cloud publishing guide](https://create.roblox.com/docs/cloud/guides/usage-place-publishing)
 
 ## 2. Create the Roblox publishing key
 
@@ -25,9 +25,11 @@ If you have no suitable experience, the documented Open Cloud API updates an exi
 
 ## 4. Deploy and play
 
+Before an authorized deployment, confirm the GitHub environment targets the approved Darling Kingdom test experience. Publishing replaces the content of the configured start place.
+
 1. Open the repository's **Actions** tab. Select **Deploy to private Roblox test → Run workflow**, select **main**, then check **I confirmed this is the private test experience** and click the green **Run workflow** button. [Deployment workflow](https://github.com/tahan1m5/First-Roblox-Game/actions/workflows/deploy-private.yml)
 2. Open the new run. The workflow installs the pinned tools, runs checks, and builds and inspects the place. It verifies private visibility, the configured start place, and phone support before upload. A successful run reports the published revision and has an **Open on Roblox** link in the **Summary**. The workflow only changes the place content. Keep access settings on Playtest while a deployment runs.
-3. On your phone, sign in with the Roblox owner account. Open the **Open on Roblox** link, or type `https://www.roblox.com/games/YOUR_PLACE_ID` into your phone browser using the start-place ID. Tap **Play** and open the Roblox app when prompted. Close any already running test session before joining the new build. The current build opens at Monster City Arrivals. Follow your plot number and crossing from the arrival card. [Current mobile checklist](TESTING.md#mobile-checklist)
+3. On your phone, sign in with the Roblox owner account. Open the **Open on Roblox** link, or type `https://www.roblox.com/games/YOUR_PLACE_ID` into your phone browser using the start-place ID. Tap **Play** and open the Roblox app when prompted. Close any already running test session before joining the new build. Use the same join link in the Roblox tablet and PC clients when those devices are enabled for the private experience. [Device test checklist](TESTING.md#device-tests-for-a-future-private-build)
 4. If you invite someone later, use the **Playtest** audience controls or grant **Play** access for their Roblox account. Ask them to sign in with the invited account. Leave public access disabled.
 
 ## Troubleshooting
@@ -42,9 +44,9 @@ If you have no suitable experience, the documented Open Cloud API updates an exi
 | Upload was accepted but the run timed out or lost the connection | Look under **Configurations → Places → your start place → Version History** before running the workflow again. An accepted upload can finish after the runner stops waiting. |
 | Phone cannot join | Check that the account in the app is the owner or has play access, that the link uses the place ID, and that a published version exists. Roblox account and device eligibility still apply. |
 
-## Cloud-only limits and mobile standards
+## Cloud-only limits and device standards
 
-- Codex Cloud and GitHub Actions can build and test portable code. The Roblox mobile app is the engine test for rendering, touch, loading, memory, and live networking. Studio-only editing, debugging, profiling views, and device simulation remain separate.
+- Codex Cloud and GitHub Actions can build and test portable code. Roblox clients are needed to verify rendering, input, loading, memory, and live networking. Studio-only editing, debugging, profiling views, and device simulation remain separate.
 - Roblox lists instance types with Studio-only publishing changes, including `EditableImage`, `EditableMesh`, `PartOperation`, `SurfaceAppearance`, and `BaseWrap`. Check official limits when choosing future assets and keep the private build compatible with the cloud workflow. [Open Cloud publishing limits](https://create.roblox.com/docs/cloud/guides/usage-place-publishing#limitations)
 - Prefer Roblox-native materials and small, reusable assets. Design for touch and smaller screens, cap expensive effects, and check real load times, responsiveness, frame rate, and memory on a low-end phone when adding gameplay. Keep such checks in each future feature's acceptance criteria. [Roblox cross-platform guide](https://create.roblox.com/docs/projects/cross-platform) · [Technical standards](architecture.md)
 - The Roblox API call runs on the GitHub runner. The ordinary Codex setup needs only the existing GitHub release hosts. No Roblox credentials or connection are needed in Codex.

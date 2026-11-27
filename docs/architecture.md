@@ -1,28 +1,19 @@
-# Project technical standards
+# Darling Kingdom technical architecture
 
-Implement features only when requested. The folders establish ownership and replication boundaries for later work.
+Rojo maps `src/client` to `StarterPlayerScripts.Client`, `src/server` to `ServerScriptService.Server`, and `src/shared` and `src/assets` to `ReplicatedStorage.Shared` and `ReplicatedStorage.Assets`. Workspace enables Roblox instance streaming as a baseline for low-memory devices. The foundation has no world content or runtime scripts.
 
-| Area | Standard for future work |
+| Boundary | Role |
 | --- | --- |
-| Models, buildings and interiors | Start with Roblox primitives and built-in materials. Generate repeatable geometry from explicit inputs and keep reusable model definitions separate from runtime placement. Track any imported asset's source, rights, and Roblox ID. |
-| Procedural world and terrain | Accept an explicit seed for reproducibility. Keep generation logic separate from code that instantiates terrain and models. Keep authoritative world changes on the server and budget work across frames. |
-| Textures and lighting | Prefer Roblox-native materials and lighting controls. Store settings with their intended scope and give expensive effects low-quality alternatives. |
-| VFX | Prefer bounded particle, beam and trail templates. Budget emission, lifetime, overdraw, and concurrent effects. Measure on a low-end target and clean up each effect after use. |
-| Animation and audio | Track IDs and ownership. Reuse tracks and sounds where practical. Clean up tracks, sound instances, and event connections when their owner is removed. |
-| UI and UX | Keep presentation client-side. Test small screens, touch, keyboard, and gamepad. Account for text scaling, legibility, contrast, and input feedback. |
-| Multiplayer and security | Assume clients can send arbitrary inputs. Validate inputs and permissions on the server, rate limit requests, and keep authoritative state on the server. Inventory, progression, and currency updates belong to server systems. Keep secrets and private logic out of replicated storage. |
-| Persistence | Separate persistence from gameplay, plan for schema versions, throttling and retries, and test with disposable data. Keep private player data out of logs and Git. |
-| Performance | Measure frame time, memory, replication, and rendered instance count on representative desktop and mobile devices. Clean up instances, connections, tasks, and caches when ownership ends. |
-| Code and tests | Prefer typed Luau, small modules, explicit ownership, and pure logic where practical. Use Lune for portable tests. Deploy privately and test on the Roblox mobile app for engine APIs, server/client behavior, and device checks. |
+| Client input and UI | Translate touch, keyboard, and mouse into common actions. Keep presentation modules independent of authoritative state. |
+| Server systems and configuration | Own state changes, rules, and permission checks. Validate client requests against current server state before applying them. |
+| Persistence | Keep storage and migrations behind a server-only interface when saves are introduced. |
+| World generation | Keep any future world assembly and spawning logic grouped on the server. |
+| Shared modules and assets | Share public data and pure helpers. Keep sensitive settings and implementation details on the server. |
 
-Rojo folder mappings control where code appears in Roblox. Use `.client.luau` for client scripts, `.server.luau` for server scripts, and `.luau` for ModuleScripts. Client-replicated folders are accessible to players. Use shared configuration for public values and put server-only settings in `src/server/Config/`.
+## Device support
 
-## Private build readiness
+- Preserve Roblox's standard controls as the baseline. Future actions should be available on touch and keyboard/mouse, with no hover-only or precision-pointer requirements for essential interactions.
+- Respect screen insets and support portrait and landscape layouts where appropriate. Check small phones, wide tablets, and desktop windows for text size, legible focus, and comfortable touch targets.
+- Keep asset and effects budgets conservative. Prefer native materials and reusable assets. Confirm streaming behavior and measure frame rate, memory, and join time on a representative low-end phone before increasing visual complexity.
 
-- [ ] The scaffold is on GitHub and the selected Codex environment uses its branch.
-- [ ] The cloud setup, standalone checks, and Monster City place build pass.
-- [ ] A GitHub Actions run succeeds and its place artifact can be downloaded.
-- [ ] The private deployment succeeds and the owner can join the place from a supported phone.
-- [ ] The first gameplay task has explicit scope and acceptance criteria.
-
-See the [current city architecture](TECHNICAL_ARCHITECTURE.md) and [verification checklist](TESTING.md).
+Run formatting, lint, standalone tests, and the Rojo build in Codex Cloud. Roblox runtime and device behavior require a private playtest. [Cloud development](development.md) · [Testing](TESTING.md)

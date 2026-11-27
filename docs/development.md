@@ -1,4 +1,4 @@
-# Cloud development guide
+# Darling Kingdom cloud development
 
 ## Initial setup
 
@@ -33,7 +33,7 @@ Refresh this file when you need new Roblox API definitions. Choose and record th
 
 ## Make a change in the cloud
 
-For the first upload from the empty repository, review `git status`, stage the Phase 1 files, commit them, name the first branch `main`, then push that branch through your authorized GitHub workflow. Normally, start from the existing branch, use `git switch -c your-change`, then:
+Start from current `main`. For feature work, use `git switch -c your-change` and follow the project review workflow:
 
 1. Edit and review the source and documentation. Use `git status` and `git diff` to see your changes.
 2. Run `source scripts/env.sh` and `stylua src tests` to format edited files.
@@ -41,11 +41,11 @@ For the first upload from the empty repository, review `git status`, stage the P
 4. Stage intended files with `git add <files>`. Commit with `git commit -m "Describe the change"`, push the branch, and open a pull request in GitHub.
 5. Review the automated checks before merging. Keep build artifacts, tool caches, credentials, and private player data out of Git.
 
-The standalone Luau and Lune tests exercise portable code. Lune also decodes the built place and checks the Roblox service and folder layout. Roblox physics, rendering, real player replication, device performance, and platform services require a Roblox runtime test. Play on an actual phone for mobile behavior and performance.
+The standalone Luau and Lune tests exercise portable code. Lune also decodes the built place and checks the Roblox service and folder layout. Roblox physics, rendering, real player replication, device performance, and platform services require a Roblox runtime test. Verify phone, tablet, and PC behavior on the corresponding Roblox clients.
 
-## Play on your phone or download a build
+## Private playtesting and build downloads
 
-Follow the [private mobile playtesting guide](private-mobile-playtesting.md) to configure an existing private Roblox experience, run the manual GitHub Actions deployment, and join it in the Roblox mobile app. The deployment publishes the place version and checks the private audience before uploading.
+Follow the [private mobile playtesting guide](private-mobile-playtesting.md) to configure an existing private Roblox experience, run the manual GitHub Actions deployment, and join from an enabled Roblox client. The deployment publishes the place version and checks the private audience before uploading.
 
 To download a binary for inspection or backup, open the repository's **Actions** tab, select **Validate and build Roblox place**, and open a successful run. Under **Artifacts**, click **first-roblox-game-place** and extract `First-Roblox-Game.rbxl`. Artifacts are retained for seven days. Run the validation workflow again from **Run workflow** to regenerate the build. [GitHub artifact downloads](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
 
