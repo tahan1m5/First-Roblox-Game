@@ -1,0 +1,10 @@
+/.toolchain/
+/build/*
+!/build/.gitkeep
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+.env
+.env.*
+__pycache__/

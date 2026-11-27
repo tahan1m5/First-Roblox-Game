@@ -1,0 +1,32 @@
+# SHA-256 digests from the corresponding GitHub release asset pages.
+[rokit]
+repository = "rojo-rbx/rokit"
+tag = "v1.2.0"
+asset = "rokit-1.2.0-linux-x86_64.zip"
+sha256 = "951a7f3ec3d2a5e021fd1867d32f69f010ee4c2927f644b759578afc59c65fc0"
+
+[rojo]
+tag = "v7.7.1"
+asset = "rojo-7.7.1-linux-x86_64.zip"
+sha256 = "00feb4fa0829a1dd72b49df2639da519a352bfe13cadcd83969e2ba2bb5693c4"
+
+[lune]
+tag = "v0.11.1"
+asset = "lune-0.11.1-linux-x86_64.zip"
+sha256 = "39859282ce677fce19e6eb45c37596a90a25c324c95b4e7e02d428b6cae294a1"
+
+[selene]
+tag = "0.32.0"
+asset = "selene-0.32.0-linux.zip"
+sha256 = "d3773393578580074386e69337d35b7acddfbaa9fc38964c07fa3e28436ade9b"
+
+[stylua]
+tag = "v2.6.0"
+asset = "stylua-linux-x86_64.zip"
+sha256 = "a485f72bbfa22e4642e77a84b5edc2611a5cab7477b34e2e709dd8f78e919895"
+
+[luau]
+repository = "luau-lang/luau"
+tag = "0.740"
+asset = "luau-ubuntu.zip"
+sha256 = "7d4035db01816f977f6e4c42e3d5e8ef4235d95e9afe63a3c38905b42dde60f2"

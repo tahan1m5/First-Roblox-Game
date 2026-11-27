@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+source scripts/env.sh
+
+mkdir -p build
+staging="$(mktemp -d build/.stage.XXXXXXXX)"
+trap 'rm -rf -- "$staging"' EXIT
+place="$staging/First-Roblox-Game.rbxl"
+
+printf '\nValidate Rojo project and source mapping\n'
+rojo sourcemap default.project.json --include-non-scripts --output "$staging/sourcemap.json"
+test -s "$staging/sourcemap.json"
+
+printf '\nBuild and inspect Roblox place\n'
+rojo build default.project.json --output "$place"
+test -s "$place"
+lune run tests/place.luau "$place"
+
+mv -- "$place" build/First-Roblox-Game.rbxl
+printf 'Built build/First-Roblox-Game.rbxl (%s bytes)\n' "$(wc -c < build/First-Roblox-Game.rbxl)"
