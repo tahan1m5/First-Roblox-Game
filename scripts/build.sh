@@ -16,9 +16,13 @@ test -s "$staging/sourcemap.json"
 printf '\nBuild and inspect Roblox place\n'
 rojo build default.project.json --output "$rojo_place"
 printf '\nPackage static island geometry\n'
-lune run scripts/bake-island.luau "$rojo_place" "$place"
+lune run scripts/bake-island.luau "$rojo_place" "$place" "$@"
 test -s "$place"
 lune run tests/place.luau "$place"
+
+if [[ $# -gt 0 ]]; then
+  lune run tests/market-place.luau "$place" "$1"
+fi
 
 mv -- "$place" build/First-Roblox-Game.rbxl
 printf 'Built build/First-Roblox-Game.rbxl (%s bytes)\n' "$(wc -c < build/First-Roblox-Game.rbxl)"

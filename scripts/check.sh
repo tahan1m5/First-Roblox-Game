@@ -22,3 +22,7 @@ lune run tests/island-terrain.luau
 printf '\nStaged art library and offline Roblox model inspection\n'
 python3 scripts/check-art.py
 python3 -m unittest discover -s tests -p test_art_intake.py
+
+printf '\nMarket import and isolated showcase build\n'
+python3 -m unittest discover -s tests -p test_market_import.py
+bash tests/market-build.sh
