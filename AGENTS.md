@@ -2,7 +2,7 @@
 
 - Work cloud-first. The developer has a slow laptop with 4 GB RAM. Run editing, installs, checks and builds in Codex Cloud whenever possible.
 - Keep the development toolchain off the laptop. Deploy to a private test experience from GitHub Actions and use the Roblox mobile app for engine playtesting. Keep public access disabled.
-- Never use Blender. Prefer Roblox-native and code-generated assets.
+- Never use Blender. Use reviewed meshes and materials for visible scenery. Follow the concept, palette and source records in `docs/art/` and `art/library/`. Prefer Roblox-native Terrain, streaming and simple hidden collision. Keep candidates outside Rojo's production mappings until their rights, contents, dependencies and private device appearance have been checked.
 - Design features for phones, tablets, and PCs. Optimize for low-end devices. Prioritize performance when designing VFX.
 - Use modular, maintainable Luau and prefer types where practical.
 - Keep the server authoritative and validate client requests on the server.

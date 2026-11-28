@@ -18,3 +18,7 @@ luau tests/smoke.luau
 lune run tests/smoke.luau
 luau tests/island-layout.luau
 lune run tests/island-terrain.luau
+
+printf '\nStaged art library and offline Roblox model inspection\n'
+python3 scripts/check-art.py
+python3 -m unittest discover -s tests -p test_art_intake.py

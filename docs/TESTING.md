@@ -42,3 +42,7 @@ Start a fresh **Deploy to private Roblox test** run from the refinement commit o
 4. With the owner account, check the Roblox Developer Console's server log after Terrain is ready. Record `Live terrain audit: … obstructions in … surface samples`. It raycasts the live native Terrain around every exported walking surface and logs coordinates for the first obstructions. Keep a screenshot and this line if any road still vanishes or blocks movement. Compare frame rate and loading against the previous private build on the same phone.
 
 The automated artifact check uses real serialized parts and real voxel-writer input arrays. The live raycast audit and a mobile walkover are how we confirm Roblox's rendered Terrain, collision, and appearance.
+
+## Staged environment art
+
+Run `bash scripts/check.sh` to validate the mesh and texture catalog and inspect synthetic Rojo-built models with Lune. The bare island place still builds independently through `bash scripts/build.sh`. Artist source files stay outside the production project. The acceptance guide covers foliage cutouts, asset permissions, ground contact and frame time on a real private Roblox client. [Art intake and device tests](art/intake.md)

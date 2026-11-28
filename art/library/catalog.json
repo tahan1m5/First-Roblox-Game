@@ -1,0 +1,162 @@
+{
+  "status": "Source reviewed. Private Roblox import and phone tests pending.",
+  "assets": [
+    {
+      "file": "materials/foliage-atlas.png",
+      "sha256": "76528d00c88ff0cd7d31ae888f1e581540528995095f6d4c7542c442f6e100bc",
+      "creator": "Darling Kingdom",
+      "license": "Project original",
+      "source": "Authored for this collection",
+      "dimensions": [
+        512,
+        256
+      ]
+    },
+    {
+      "file": "materials/kingdom-palette.png",
+      "sha256": "bf6eea9bd19dbc35616d34212f9079fef022ef55a419870e653ed519d963bc29",
+      "creator": "Darling Kingdom",
+      "license": "Project original",
+      "source": "Authored for this collection",
+      "dimensions": [
+        128,
+        64
+      ]
+    },
+    {
+      "file": "materials/rose-setts-color.png",
+      "sha256": "95c4edbf482a90c10fd94f0763aed7e94507fa97d168da4473caf6ca986466eb",
+      "creator": "Darling Kingdom",
+      "license": "Project original",
+      "source": "Authored for this collection",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "materials/rose-setts-normal.png",
+      "sha256": "854be3fa54d9048e1dfeea95cc4a2bae8864835bf3ebd9e65ac361c64b57eae3",
+      "creator": "Darling Kingdom",
+      "license": "Project original",
+      "source": "Authored for this collection",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "materials/rose-setts-roughness.png",
+      "sha256": "09d6371d8223d3b610475b4fcf9c19354f8b8e3e620a979928abb75e14a38c8a",
+      "creator": "Darling Kingdom",
+      "license": "Project original",
+      "source": "Authored for this collection",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "meshes/cloister-grille.glb",
+      "sha256": "c552f5e7ee44106a397631a9230f78b4e9bf6eab90ecb98a4e7a3b237a4581ed",
+      "creator": "Kay Lousberg",
+      "license": "CC0-1.0",
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/blob/b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07/addons/kaykit_dungeon_remastered/Assets/gltf/wall_archedwindow_gated.gltf.glb",
+      "licenseEvidence": "https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/blob/b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07/addons/kaykit_dungeon_remastered/Assets/LICENSE.txt",
+      "upstreamSha256": "4edf28602a00b2666a9044322eeae170fe1dd606dfae7846ecda357f1b9eb266",
+      "heightStuds": 14,
+      "triangles": 732,
+      "atlas": "materials/kingdom-palette.png"
+    },
+    {
+      "file": "meshes/coastal-schist.glb",
+      "sha256": "432d3aba252274d64bf0fcf42f6ccbf3a78323376407408383f37ffd24f5ce6a",
+      "creator": "Poly Haven (coastal_cliff_01), BabylonJS Assets contributors (processed scene)",
+      "license": "CC0-1.0 (source scan); retain CC-BY-4.0 credit for BabylonJS adaptation",
+      "source": "https://github.com/BabylonJS/Assets/blob/d2928c96a2052ca2e75dc74292da4d2511d9a111/meshes/MeshBlending/coastalCliff.glb",
+      "licenseEvidence": "https://github.com/BabylonJS/Assets/blob/d2928c96a2052ca2e75dc74292da4d2511d9a111/meshes/MeshBlending/license.txt",
+      "upstreamSha256": "dc6d1d8a8ef17e3b2f703b91ef21971a87f2ead71f910e2aafdbd77e5e78decf",
+      "heightStuds": 15,
+      "triangles": 1549,
+      "atlas": "materials/kingdom-palette.png"
+    },
+    {
+      "file": "meshes/court-courser.glb",
+      "sha256": "c282ffe585603bf5cdc7f137ad768cbf7e3d6e2d14dd3ab0fcac1b41aef96966",
+      "creator": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://github.com/trebeljahr/quaternius-showcase/blob/0128ca510d653bb04d6d1e4885bd8890b5050b4f/public/glb/modular_dungeon_1/Statue_Horse.glb",
+      "licenseEvidence": "https://github.com/Quaternius/quaternius.github.io/blob/554658aa3cac18bbb6523de03323d99c3c3ca262/packs/modulardungeon.html",
+      "upstreamSha256": "e9d22843b9bef1a6a943b8d59bcee99e5a3702904150fba4a4e4ba1af53448c2",
+      "heightStuds": 12,
+      "triangles": 1849,
+      "atlas": "materials/kingdom-palette.png"
+    },
+    {
+      "file": "meshes/garden-willow.glb",
+      "sha256": "7074303c6623dfb0d7df14d99416d7ae98ea9851cd89c374c2030e8efc27a7ea",
+      "creator": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://github.com/trebeljahr/quaternius-showcase/blob/0128ca510d653bb04d6d1e4885bd8890b5050b4f/public/glb/nature_pack/Willow_Dead_3.glb",
+      "licenseEvidence": "https://github.com/Quaternius/quaternius.github.io/blob/554658aa3cac18bbb6523de03323d99c3c3ca262/packs/ultimatenature.html",
+      "upstreamSha256": "b7845d72adb7e9069738998ad47a978514474b6f6a0b0453c28092491b7b6e36",
+      "heightStuds": 31,
+      "triangles": 2864,
+      "atlas": "materials/foliage-atlas.png"
+    },
+    {
+      "file": "meshes/market-bench.glb",
+      "sha256": "24343ff0bd05e021dae382311d4d9fa955a3c75f23d5d8fc3939dd8ed700f395",
+      "creator": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://github.com/trebeljahr/quaternius-showcase/blob/0128ca510d653bb04d6d1e4885bd8890b5050b4f/public/glb/medieval_village_pack/Bench_2.glb",
+      "licenseEvidence": "https://github.com/Quaternius/quaternius.github.io/blob/554658aa3cac18bbb6523de03323d99c3c3ca262/packs/medievalvillage.html",
+      "upstreamSha256": "7d454debdc6c20ea3a6a8d1961aa9a9db07072899f8f81680c9a7df344de761d",
+      "heightStuds": 3,
+      "triangles": 276,
+      "atlas": "materials/kingdom-palette.png"
+    },
+    {
+      "file": "meshes/palmette-fountain.glb",
+      "sha256": "686db0abe5d30a42f754398d0d884a8b789bf0342f70b0ac5a1620b8e2f841b6",
+      "creator": "Darling Kingdom",
+      "license": "Project original",
+      "source": "Authored for this collection",
+      "heightStuds": 7.2,
+      "triangles": 3840,
+      "atlas": "materials/kingdom-palette.png"
+    },
+    {
+      "file": "meshes/rose-briar.glb",
+      "sha256": "eab2da84afc7cb5105e6cd9ff6dd8bed423196688e442c928d399043fe535dfd",
+      "creator": "Darling Kingdom",
+      "license": "Project original",
+      "source": "Authored for this collection",
+      "heightStuds": 4,
+      "triangles": 1768,
+      "atlas": "materials/foliage-atlas.png"
+    },
+    {
+      "file": "meshes/vesper-lantern.glb",
+      "sha256": "a4613e6f3a88d41b846402fa2ba3be11e7747152c330c24f1c1be755c423976d",
+      "creator": "Darling Kingdom",
+      "license": "Project original",
+      "source": "Authored for this collection",
+      "heightStuds": 11,
+      "triangles": 2088,
+      "atlas": "materials/kingdom-palette.png"
+    },
+    {
+      "file": "meshes/wine-birch.glb",
+      "sha256": "f2e2d5254e17741aa8ba4fed949ecd15e37a325027900cce6869309ceaab8454",
+      "creator": "Quaternius",
+      "license": "CC0-1.0",
+      "source": "https://github.com/trebeljahr/quaternius-showcase/blob/0128ca510d653bb04d6d1e4885bd8890b5050b4f/public/glb/nature_pack/BirchTree_Dead_3.glb",
+      "licenseEvidence": "https://github.com/Quaternius/quaternius.github.io/blob/554658aa3cac18bbb6523de03323d99c3c3ca262/packs/ultimatenature.html",
+      "upstreamSha256": "c7579e51c2ae8f225195a2ab096b0fe1a4ccd4fd0d41e096ef0bba6d8b2dc1d0",
+      "heightStuds": 27,
+      "triangles": 4162,
+      "atlas": "materials/foliage-atlas.png"
+    }
+  ]
+}
