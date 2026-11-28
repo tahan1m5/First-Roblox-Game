@@ -85,10 +85,22 @@ def extract_mesh(key, model):
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp, "import.rbxm")
         download = subprocess.run(["curl", "--disable", "--silent", "--fail", "--proto", "=https", "--max-time", "90",
-                        "--max-filesize", "20971520", "--output", str(path), url], check=False,
+                        "--compressed", "--max-filesize", "20971520", "--output", str(path), url], check=False,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if download.returncode or not path.is_file() or not path.stat().st_size:
             raise ValueError("Model download failed")
+        header = path.read_bytes()[:20]
+        if header.startswith(b"<roblox!"):
+            file_format = "Roblox binary"
+        elif header.lstrip().startswith((b"<?xml", b"<roblox")):
+            file_format = "Roblox XML"
+        elif header.startswith(b"\x1f\x8b"):
+            file_format = "gzip"
+        elif header.startswith(b"PK"):
+            file_format = "ZIP"
+        else:
+            file_format = "unknown (prefix " + header[:8].hex() + ")"
+        print("Downloaded imported model format:", file_format, flush=True)
         attempts = [
             ["lune", "run", "scripts/extract-market-mesh.luau", str(path)],
             ["python3", "scripts/read-roblox-mesh.py", str(path)],
@@ -100,8 +112,8 @@ def extract_mesh(key, model):
                 if not re.fullmatch(r"[1-9]\d*", descriptor["meshId"]):
                     raise ValueError("Invalid mesh ID inside model")
                 return descriptor
-        raise ValueError("Imported Roblox model could not be inspected with either model reader. "
-                         "Check its format in the preparation job and preserve the import checkpoint.")
+        raise ValueError("Imported Roblox model could not be inspected with either model reader "
+                         f"(format: {file_format}). Preserve the import checkpoint.")
 
 
 def main():
@@ -121,6 +133,11 @@ def main():
         print("Preparing", path.name, flush=True)
         asset = asset_id(key, owner, entry, state)
         metadata = publisher.request(key, "/assets/v1/assets/" + asset)
+        expected_type = "Image" if path.suffix == ".png" else "Model"
+        if metadata.get("assetType") != expected_type or metadata.get("path") != "assets/" + asset:
+            raise ValueError(f"{path.name} resolved to a different Roblox asset.")
+        if metadata.get("creationContext", {}).get("creator", {}).get(kind + "Id") != identity:
+            raise ValueError(f"{path.name} is not owned by the configured Roblox creator.")
         status = (metadata.get("moderationResult") or {}).get("moderationState")
         if status == "Rejected":
             raise ValueError(f"{path.name} was rejected by Roblox. Review it in Creator Dashboard.")
@@ -134,6 +151,8 @@ def main():
             record = state["uploads"][entry["sha256"]]
             if "descriptor" not in record:
                 record["descriptor"] = extract_mesh(key, asset)
+                if record["descriptor"]["meshId"] == asset:
+                    raise ValueError(f"{path.name} resolved to its Model package ID instead of a MeshPart ID.")
                 save(CHECKPOINT, state)
             bindings["models"][path.stem] = dict(geometry(entry), modelId=asset, **record["descriptor"])
     if pending:

@@ -1,4 +1,5 @@
 import importlib.util
+import gzip
 import json
 import subprocess
 from pathlib import Path
@@ -41,6 +42,9 @@ class MarketImport(unittest.TestCase):
             reader = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(reader)
             self.assertEqual(reader.read(model), descriptor)
+            packed = Path(tmp, "sample.gz")
+            packed.write_bytes(gzip.compress(model.read_bytes()))
+            self.assertEqual(reader.read(packed), descriptor)
 
     def test_external_download_host_rejected(self):
         with patch.object(market.publisher, "request", return_value={"location": "https://untrusted.example/asset"}):

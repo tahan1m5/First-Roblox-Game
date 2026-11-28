@@ -3,6 +3,7 @@
 This narrow reader does not instantiate the downloaded package or execute scripts.
 """
 
+import gzip
 import json
 from pathlib import Path
 import re
@@ -110,6 +111,8 @@ def binary_model(raw):
         raise ValueError("Expected one explicit Roblox mesh ID")
     size = properties.get("size", properties.get("Size"))
     initial = properties.get("InitialSize")
+    if "CFrame" in properties:
+        raise ValueError("Imported mesh has an orientation requiring Roblox model inspection")
     if not size or not initial or size[0] != 14 or initial[0] != 14:
         raise ValueError("Imported mesh dimensions are missing")
     return {"meshId": links[0], "nativeSize": vector(size[1]),
@@ -143,8 +146,12 @@ def read(path):
     raw = Path(path).read_bytes()
     if len(raw) > 20_000_000:
         raise ValueError("Model exceeds inspection limit")
+    if raw.startswith(b"\x1f\x8b"):
+        raw = gzip.decompress(raw)
     if raw.startswith(MAGIC):
         return binary_model(raw)
+    if raw.startswith(b"\xef\xbb\xbf"):
+        raw = raw[3:]
     if raw.lstrip().startswith((b"<roblox ", b"<?xml")):
         return xml_model(raw)
     raise ValueError("Downloaded asset is neither Roblox binary nor XML model")
