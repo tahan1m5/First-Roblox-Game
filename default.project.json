@@ -43,36 +43,39 @@
     "Lighting": {
       "$className": "Lighting",
       "$properties": {
-        "TimeOfDay": "15:20:00",
-        "Brightness": 2,
+        "TimeOfDay": "17:16:00",
+        "Brightness": 1.75,
         "Ambient": [
-          0.49,
-          0.43,
-          0.46
+          0.37,
+          0.32,
+          0.39
         ],
         "OutdoorAmbient": [
-          0.58,
-          0.56,
-          0.55
-        ]
+          0.51,
+          0.48,
+          0.53
+        ],
+        "EnvironmentDiffuseScale": 0.35,
+        "EnvironmentSpecularScale": 0.28,
+        "ShadowSoftness": 0.55
       },
       "CoastalHaze": {
         "$className": "Atmosphere",
         "$properties": {
-          "Density": 0.18,
-          "Offset": 0.08,
+          "Density": 0.24,
+          "Offset": 0.14,
           "Color": [
-            0.78,
-            0.77,
-            0.78
+            0.8,
+            0.74,
+            0.79
           ],
           "Decay": [
-            0.58,
-            0.53,
-            0.65
+            0.47,
+            0.43,
+            0.58
           ],
-          "Haze": 0.45,
-          "Glare": 0.09
+          "Haze": 0.95,
+          "Glare": 0.05
         }
       }
     },

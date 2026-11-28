@@ -125,31 +125,39 @@ local function make(
 		local inland = 16 + ease((1170 - z) / 1770) * 112 + waves
 		local hill = 1 - math.sqrt(((x - 895) / 530) ^ 2 + ((z + 830) / 500) ^ 2)
 		inland += ease(hill) * 84
-		local cliffWidth = if z > 1000 then 80 else 31 + 13 * math.noise(x / 120, z / 120)
-		local coastWeight = ease(edge / cliffWidth)
+		local shoreBlend = ease((z - 865) / 240)
+		local headland = math.noise(x / 210, z / 210, 4.2)
+		local cliffWidth = mix(38 + 28 * headland, 93, shoreBlend)
+		-- A wave-cut shelf runs below the upper face; its height and width
+		-- undulate around headlands while the shoreline stays in its envelope.
+		local toe = ease(edge / (14 + 6 * headland))
+		local bluff = ease((edge - 8) / cliffWidth)
+		local coastWeight = 0.20 * toe + 0.80 * bluff
 		local height = mix(0, inland, coastWeight)
 		local surface = if edge < 13
 			then "Sand"
 			elseif edge < cliffWidth + 3 then "Slate"
 			else "Grass"
 
-		local districtDistance = math.huge
-		local districtLevel = height
+		local districtWeight, districtSum, strongestDistrict = 0, 0, 0
 		for _, name in DISTRICT_ORDER do
 			local district = layout.Districts[name]
 			local d = distanceToBox(x, z, district.x0, district.x1, district.z0, district.z1)
-			if d < districtDistance then
-				districtDistance = d
-				local middle = (district.low + district.high) / 2
-				districtLevel = math.clamp(middle + waves, district.low, district.high)
-			end
+			local weight = 1 - ease(d / 156)
+			local middle = (district.low + district.high) / 2
+			districtSum += math.clamp(middle + waves, district.low, district.high) * weight
+			districtWeight += weight
+			strongestDistrict = math.max(strongestDistrict, weight)
 		end
-		if districtDistance < 52 then
-			height = mix(height, districtLevel, (1 - ease(districtDistance / 52)) * ease(edge / 22))
+		if districtWeight > 0 then
+			height = mix(
+				height,
+				districtSum / districtWeight,
+				strongestDistrict * ease(edge / (cliffWidth + 10))
+			)
 		end
 
-		local padDistance = math.huge
-		local padHeight = height
+		local padWeight, padSum, strongestPad = 0, 0, 0
 		for _, pad in pads do
 			local d = distanceToBox(
 				x,
@@ -159,19 +167,21 @@ local function make(
 				pad.z - pad.depth / 2,
 				pad.z + pad.depth / 2
 			)
-			if d < padDistance then
-				padDistance = d
-				padHeight = pad.y - 0.85
-			end
+			local weight = 1 - ease(d / 36)
+			padWeight += weight
+			padSum += (pad.y - 0.85) * weight
+			strongestPad = math.max(strongestPad, weight)
 		end
-		height = mix(height, padHeight, 1 - ease(padDistance / 17))
+		if padWeight > 0 then
+			height = mix(height, padSum / padWeight, strongestPad)
+		end
 
 		-- Carve natural drainage before applying road cuts. The two bridge decks are
 		-- intentionally excluded from road grading so the channels remain open.
 		if z > 320 and z < 1300 then
 			local westX = -439 + math.sin((z - 780) / 143) * 21
 			local fade = ease((z - 320) / 100) * ease((1300 - z) / 92)
-			local weight = (1 - ease((math.abs(x - westX) - 12) / 20)) * fade
+			local weight = (1 - ease((math.abs(x - westX) - 12) / 34)) * fade
 			height = mix(height, -4, weight)
 			if weight > 0.18 then
 				surface = "Rock"
@@ -180,7 +190,7 @@ local function make(
 		if z > -205 and z < 550 then
 			local eastX = 600 + math.sin((z - 304) / 144) * 37
 			local fade = ease((z + 205) / 145) * ease((550 - z) / 124)
-			local weight = (1 - ease((math.abs(x - eastX) - 15) / 22)) * fade
+			local weight = (1 - ease((math.abs(x - eastX) - 15) / 34)) * fade
 			height = mix(height, 37 + waves * 0.4, weight)
 			if weight > 0.18 then
 				surface = "Rock"
@@ -190,21 +200,17 @@ local function make(
 		local column = roadTiles[math.floor(x / TILE)]
 		local nearby = if column then column[math.floor(z / TILE)] else nil
 		if nearby then
-			local strongest, top, clearance = 0, height, math.huge
+			local level, weightSum, strongest = 0, 0, 0
 			for _, segment in nearby do
 				local d, roadY = nearest(segment, x, z)
-				if d <= segment.margin + 1 then
-					clearance = math.min(clearance, roadY - 1.15)
-				end
 				local weight = 1 - ease((d - segment.margin) / 34)
-				local score = weight * (1 - math.min(d / (segment.margin + 34), 1) * 0.12)
-				if score > strongest then
-					strongest = score
-					top = mix(height, roadY - 1.15, weight)
-				end
+				level += (roadY - 1.15) * weight
+				weightSum += weight
+				strongest = math.max(strongest, weight)
 			end
-			-- An adjacent uphill route must not fill a lower carriageway's cut.
-			height = math.min(top, clearance)
+			if weightSum > 0 then
+				height = mix(height, level / weightSum, strongest)
+			end
 		end
 
 		-- Keep the axial approach below both view lines. Use a soft lateral
@@ -266,7 +272,7 @@ local function writeTile(
 
 	-- Retain at least one surface voxel above the rock fill in every column.
 	local bottom = math.floor((minimum - 4) / 4) * 4
-	local top = math.ceil(maximum / 4) * 4
+	local top = math.ceil(maximum / 4) * 4 + 8
 	local rockDepth = bottom - BED
 	if rockDepth > 0 then
 		terrain:FillBlock(

@@ -4,12 +4,25 @@ local roblox = require("@lune/roblox")
 local Layout = require("../src/server/Config/IslandLayout")
 local RoadNetwork = require("../src/server/WorldGeneration/RoadNetwork")
 local TerrainPlan = require("../src/server/WorldGeneration/IslandTerrain")
+local Clearance = require("../src/server/WorldGeneration/SurfaceClearance")
 local Builder = require("../src/server/WorldGeneration/IslandParts")
 
 local roads = RoadNetwork.build(Layout)
 local sample = TerrainPlan.make(Layout, roads, RoadNetwork.nearest)
-assert(sample(0, 1460) < 0 and sample(1390, 0) < 0, "Shore must transition to offshore water")
+local container = roblox.Instance.new("Folder")
+local island = Builder.build(
+	roblox,
+	container,
+	Layout,
+	roads,
+	sample,
+	RoadNetwork.nearest,
+	Clearance.forIsland
+)
 assert(sample(893, -884) > 189, "Mage summit must remain high")
+sample = Clearance.protect(sample, Clearance.collect(island))
+assert(sample(0, 1460) < 0 and sample(1390, 0) < 0, "Shore must transition to offshore water")
+
 assert(sample(-439, 780) < 0 and sample(600, 304) < 49, "Bridge channels must remain open")
 
 for _, road in roads do
@@ -115,14 +128,12 @@ TerrainPlan.writeTile(roblox, fakeTerrain, 0, 0, function(x: number)
 end, 8)
 assert(layers.grass and layers.saltWater and layers.air, "Expected dry land, sea water, and air")
 
-local container = roblox.Instance.new("Folder")
-local island = Builder.build(roblox, container, Layout, roads, sample, RoadNetwork.nearest)
 local bridges = assert(island:FindFirstChild("Bridges"), "Both bridges must be constructed")
 assert(#bridges:GetChildren() == 2, "Expected two bridge models")
 local reservations =
 	assert(island:FindFirstChild("DistrictReservations"), "District reservation models missing")
 assert(#reservations:GetChildren() == 9, "Every district needs a reservation model")
-local parts = 0
+local parts, branches, foliage, scrub = 0, 0, 0, 0
 for _, object in island:GetDescendants() do
 	if object:IsA("BasePart") then
 		assert(object.Anchored and not object.CanTouch, "World parts must be static")
@@ -131,8 +142,24 @@ for _, object in island:GetDescendants() do
 			"World part size must be positive"
 		)
 		parts += 1
+		if object.Name == "FoliageLayer" then
+			assert(
+				object.Shape == roblox.Enum.PartType.Wedge
+					or object.Shape == roblox.Enum.PartType.CornerWedge,
+				"Canopies should use faceted foliage"
+			)
+			foliage += 1
+		elseif object.Name == "Branch" then
+			branches += 1
+		elseif object.Name == "Briar" or object.Name == "Outcrop" then
+			scrub += 1
+		end
 	end
 end
+assert(
+	foliage > 0 and branches > 0 and scrub > 0,
+	"Landscaping should have foliage, branches and understory"
+)
 assert(parts <= 3500, "The island exceeded the Phase 1 part budget")
 print(
 	("Generated %d static native parts. Verified coastal sampling, bridge channels, two view corridors, and the voxel writer."):format(

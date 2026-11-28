@@ -42,13 +42,16 @@ type Native = {
 	Enum: typeof(Enum),
 }
 
+type Height = (number, number) -> (number, string)
+
 local function build(
 	native: Native,
 	parent: Instance,
 	layout: Layout,
 	roads: { Road },
-	sample: (number, number) -> (number, string),
-	nearest: (Section, number, number) -> (number, number)
+	sample: Height,
+	nearest: (Section, number, number) -> (number, number),
+	gradeGround: (Height, Instance) -> Height
 )
 	local new = native.Instance.new
 	local v = native.Vector3.new
@@ -57,13 +60,13 @@ local function build(
 	local material = native.Enum.Material
 	local shape = native.Enum.PartType
 	local palette = {
-		road = rgb(151, 137, 125),
-		path = rgb(185, 172, 151),
+		road = rgb(147, 130, 127),
+		path = rgb(193, 179, 164),
 		trail = rgb(143, 119, 98),
-		grass = rgb(102, 115, 83),
+		grass = rgb(101, 119, 93),
 		stone = rgb(156, 151, 143),
 		edge = rgb(126, 116, 111),
-		trunk = rgb(106, 81, 75),
+		trunk = rgb(83, 62, 67),
 		leaves = {
 			rgb(88, 106, 80),
 			rgb(103, 119, 87),
@@ -101,7 +104,7 @@ local function build(
 		object.CanCollide = solid == true
 		object.CanTouch = false
 		object.CanQuery = solid == true
-		object.CastShadow = solid == true and size.Y > 4
+		object.CastShadow = solid == true and name == "StonePier"
 		object.TopSurface = native.Enum.SurfaceType.Smooth
 		object.BottomSurface = native.Enum.SurfaceType.Smooth
 		object.Parent = container
@@ -126,8 +129,8 @@ local function build(
 				part(
 					group,
 					"Roadbed",
-					v(width, 3.5, length),
-					line * cf(0, -1.87, 0),
+					v(width, 5.4, length),
+					line * cf(0, -2.82, 0),
 					if road.bridge then palette.stone else palette.grass,
 					if road.bridge then material.Slate else material.Ground,
 					true
@@ -169,8 +172,8 @@ local function build(
 				part(
 					group,
 					if trail then "WoodlandPath" else "PedestrianPath",
-					v(section.width, 3.1, length),
-					line * cf(0, -1.55, 0),
+					v(section.width, 5.0, length),
+					line * cf(0, -2.5, 0),
 					if trail then palette.trail else palette.path,
 					if trail then material.Ground else material.Limestone,
 					true
@@ -230,8 +233,8 @@ local function build(
 			part(
 				group,
 				"FinishedSurface",
-				v(pad.width, 3, pad.depth),
-				cf(pad.x, pad.y - 1.62, pad.z),
+				v(pad.width, 5.4, pad.depth),
+				cf(pad.x, pad.y - 2.82, pad.z),
 				if green then palette.grass else palette.path,
 				if green then material.Grass else material.Limestone,
 				true
@@ -277,6 +280,7 @@ local function build(
 		placePad(lot, true)
 	end
 
+	local ground = gradeGround(sample, island)
 	local landscaping = model(island, "Landscaping")
 	local grove = model(landscaping, "ForbiddenForest")
 	local woodland = layout.Districts.ForbiddenForest
@@ -307,6 +311,17 @@ local function build(
 		return true
 	end
 
+	local function branch(group: Model, name: string, origin: Vector3, tip: Vector3, width: number)
+		part(
+			group,
+			name,
+			v(width, width, (tip - origin).Magnitude),
+			native.CFrame.lookAt((origin + tip) / 2, tip),
+			palette.trunk,
+			material.Wood
+		)
+	end
+
 	local function tree(
 		group: Model,
 		x: number,
@@ -314,63 +329,117 @@ local function build(
 		z: number,
 		size: number,
 		color: Color3,
-		dense: boolean
+		dense: boolean,
+		turn: number
 	)
-		part(
-			group,
-			"Trunk",
-			v(size * 0.12, size * 0.68, size * 0.13),
-			cf(x, y + size * 0.28, z) * native.CFrame.Angles(0, 0, -0.09),
-			palette.trunk,
-			material.Wood
-		)
-		part(
-			group,
-			"Canopy",
-			v(size * 0.83, size * (if dense then 0.92 else 0.59), size * 0.78),
-			cf(x + size * 0.06, y + size * 0.69, z),
-			color,
-			material.SmoothPlastic,
-			false,
-			shape.Ball
-		)
-		part(
-			group,
-			"CanopyTip",
-			v(size * 0.51, size * (if dense then 0.66 else 0.43), size * 0.47),
-			cf(x - size * 0.21, y + size * 0.85, z - size * 0.07),
-			color,
-			material.SmoothPlastic,
-			false,
-			shape.Ball
-		)
+		local base = cf(x, y - 1.6, z) * native.CFrame.Angles(0, turn, 0)
+		local function at(a: number, b: number, c: number): Vector3
+			return base:PointToWorldSpace(v(a * size, b * size, c * size))
+		end
+		branch(group, "Trunk", at(0, 0, 0), at(0.06, 0.87, 0), size * 0.108)
+		branch(group, "Branch", at(0.01, 0.38, 0), at(-0.34, 0.75, 0.08), size * 0.064)
+		if not dense then
+			branch(group, "Branch", at(0.02, 0.50, 0), at(0.34, 0.80, -0.09), size * 0.057)
+		end
+
+		-- Offset the angular boughs in height and azimuth to leave gaps for the
+		-- exposed branch tips. Dark lower layers give the crown a readable edge.
+		local spread = if dense then 0.84 else 1
+		for index, layer in
+			{
+				{ -0.21, 0.77, 0.08, 0.62, 0.40 },
+				{ 0.24, 0.86, -0.08, 0.56, 0.45 },
+				{ 0.03, 1.02, 0.04, 0.53, 0.51 },
+			}
+		do
+			local tone = color:Lerp(
+				if index == 1 then palette.trunk else rgb(151, 141, 124),
+				if index == 1 then 0.23 else index * 0.045
+			)
+			part(
+				group,
+				"FoliageLayer",
+				v(size * layer[4] * spread, size * layer[5], size * layer[4] * 0.88 * spread),
+				base
+					* cf(layer[1] * size, layer[2] * size, layer[3] * size)
+					* native.CFrame.Angles(0, index * 2.05, (index - 2) * 0.14),
+				tone,
+				material.SmoothPlastic,
+				false,
+				if dense or index == 3 then shape.CornerWedge else shape.Wedge
+			)
+		end
 	end
 
-	for gx = -27, 27 do
-		for gz = -29, 29 do
-			local x = gx * 45 + math.noise(gx * 0.63, gz * 0.28, 2.13) * 34
-			local z = gz * 45 + math.noise(gz * 0.63, gx * 0.28, 7.31) * 34
+	local scrub = model(landscaping, "ScrubAndStone")
+	for gx = -21, 21 do
+		for gz = -22, 22 do
+			local x = gx * 65 + math.noise(gx * 0.63, gz * 0.28, 2.13) * 48
+			local z = gz * 65 + math.noise(gz * 0.63, gx * 0.28, 7.31) * 48
 			local forest = x > woodland.x0
 				and x < woodland.x1 - 16
 				and z > woodland.z0
 				and z < woodland.z1
 			local density = math.noise(gx * 0.118, gz * 0.124, 0.31)
-			if density > (if forest then -0.31 else 0.20) then
-				local y, surface = sample(x, z)
-				if (surface == "Grass" or surface == "Slate") and canPlant(x, z, y) then
-					local season = math.noise(gx * 0.199, gz * 0.231, 3.82)
-					local tint = if season > 0.14
-						then (if density > 0.31 then 5 else 4)
-						else 1 + (math.abs(gx + gz * 3) % 3)
+			local y, surface = ground(x, z)
+			if
+				(surface == "Grass" or surface == "Slate" or surface == "Rock")
+				and canPlant(x, z, y)
+			then
+				local season = math.noise(gx * 0.199, gz * 0.231, 3.82)
+				local tint = if season > 0.10
+					then (if density > 0.28 then 5 else 4)
+					else 1 + (math.abs(gx + gz * 3) % 3)
+				local turn = math.abs(gx * 11 + gz * 17) % 23
+				if surface == "Grass" and density > (if forest then -0.27 else 0.25) then
 					tree(
 						if forest then grove else clumps,
 						x,
 						y,
 						z,
-						(if forest then 23 else 17) + 9 * season,
+						(if forest then 23 else 18) + 11 * season,
 						palette.leaves[tint],
-						forest
+						forest,
+						turn
 					)
+				elseif
+					(surface ~= "Grass" and season > -0.10)
+					or (surface == "Grass" and density > 0.055 and season < -0.11)
+				then
+					local size = (if surface == "Grass" then 5 else 9) + 7 * (season + 0.5)
+					part(
+						scrub,
+						"Outcrop",
+						v(size, size * 0.66, size * 0.84),
+						cf(x, y - 0.6, z) * native.CFrame.Angles(0.15, turn, -0.12),
+						palette.edge:Lerp(palette.stone, season + 0.5),
+						material.Slate,
+						false,
+						shape.CornerWedge
+					)
+				elseif surface == "Grass" and density > 0.12 then
+					part(
+						scrub,
+						"Briar",
+						v(6, 3.8, 5.5),
+						cf(x, y + 0.7, z) * native.CFrame.Angles(0, turn, 0),
+						palette.leaves[tint],
+						material.SmoothPlastic,
+						false,
+						shape.CornerWedge
+					)
+					if tint >= 4 or forest then
+						part(
+							scrub,
+							"Briar",
+							v(4.2, 3.1, 4.5),
+							cf(x + 2, y + 0.8, z - 1) * native.CFrame.Angles(0.14, turn + 2.4, 0),
+							palette.leaves[tint]:Lerp(palette.grass, 0.24),
+							material.SmoothPlastic,
+							false,
+							shape.Wedge
+						)
+					end
 				end
 			end
 		end

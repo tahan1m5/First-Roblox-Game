@@ -8,6 +8,7 @@ local Layout = require("../src/server/Config/IslandLayout")
 local IslandParts = require("../src/server/WorldGeneration/IslandParts")
 local RoadNetwork = require("../src/server/WorldGeneration/RoadNetwork")
 local IslandTerrain = require("../src/server/WorldGeneration/IslandTerrain")
+local Clearance = require("../src/server/WorldGeneration/SurfaceClearance")
 
 local input = assert(process.args[1], "Pass the Rojo-built place path")
 local output = assert(process.args[2], "Pass the final place path")
@@ -17,5 +18,13 @@ assert(not workspace:FindFirstChild("DarlingKingdomIsland"), "The island model i
 
 local roads = RoadNetwork.build(Layout)
 local sample = IslandTerrain.make(Layout, roads, RoadNetwork.nearest)
-IslandParts.build(roblox, workspace, Layout, roads, sample, RoadNetwork.nearest)
+IslandParts.build(
+	roblox,
+	workspace,
+	Layout,
+	roads,
+	sample,
+	RoadNetwork.nearest,
+	Clearance.forIsland
+)
 fs.writeFile(output, roblox.serializePlace(place))

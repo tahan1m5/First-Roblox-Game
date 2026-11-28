@@ -17,18 +17,30 @@ local function generateTerrain()
 	local Layout = require(script.Parent.Config.IslandLayout)
 	local Network = require(script.Parent.WorldGeneration.RoadNetwork)
 	local TerrainPlan = require(script.Parent.WorldGeneration.IslandTerrain)
+	local Clearance = require(script.Parent.WorldGeneration.SurfaceClearance)
 	local size = TerrainPlan.TileSize
 	local roads = Network.build(Layout)
 	local sample = TerrainPlan.make(Layout, roads, Network.nearest)
 
 	-- The build packages a persistent market floor and the roads. Generate
 	-- them here only for a raw Rojo build or a Rojo sync session.
-	if not workspace:FindFirstChild("DarlingKingdomIsland") then
+	local island = workspace:FindFirstChild("DarlingKingdomIsland")
+	if not island then
 		stage = "assembling static scenery"
 		local Builder = require(script.Parent.WorldGeneration.IslandParts)
-		Builder.build(native, workspace, Layout, roads, sample, Network.nearest)
+		island = Builder.build(
+			native,
+			workspace,
+			Layout,
+			roads,
+			sample,
+			Network.nearest,
+			Clearance.forIsland
+		)
 	end
 
+	local surfaces = Clearance.collect(island)
+	sample = Clearance.protect(sample, surfaces)
 	local terrain = workspace.Terrain
 	local configured, problem = pcall(function()
 		terrain.WaterColor = Color3.fromRGB(53, 88, 109)
@@ -36,8 +48,8 @@ local function generateTerrain()
 		terrain.WaterReflectance = 0.14
 		terrain.WaterWaveSize = 0.13
 		terrain.Decoration = false
-		terrain:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(112, 125, 90))
-		terrain:SetMaterialColor(Enum.Material.Slate, Color3.fromRGB(112, 108, 120))
+		terrain:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(108, 125, 96))
+		terrain:SetMaterialColor(Enum.Material.Slate, Color3.fromRGB(117, 109, 121))
 		terrain:SetMaterialColor(Enum.Material.Rock, Color3.fromRGB(109, 103, 107))
 	end)
 	if not configured then
@@ -89,6 +101,19 @@ local function generateTerrain()
 	water(extent, ocean, -ocean, ocean)
 	water(-extent, extent, -ocean, -extent)
 	water(-extent, extent, extent, ocean)
+	stage = "checking road and plaza clearance"
+	local checked, blocked, examples = Clearance.audit(workspace, terrain, surfaces)
+	island:SetAttribute("SurfaceAuditSamples", checked)
+	island:SetAttribute("SurfaceAuditObstructions", blocked)
+	local summary = ("[Darling Kingdom] Live terrain audit: %d obstructions in %d surface samples"):format(
+		blocked,
+		checked
+	)
+	if blocked > 0 then
+		warn(summary, table.concat(examples, "; "))
+	else
+		print(summary)
+	end
 end
 
 workspace:SetAttribute("IslandTerrainState", "Generating")
