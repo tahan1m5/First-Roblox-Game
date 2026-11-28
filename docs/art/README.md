@@ -1,5 +1,7 @@
 # Darling Kingdom environmental art
 
+The live Market Square currently uses procedural Roblox-native geometry and materials. This collection remains staged reference art for possible future use; its GLBs and textures are not imported by the normal build or private deployment. The procedural court follows the same muted green, burgundy, limestone, slate, brass, and amber palette.
+
 ![Library render of a copper-coloured birch, weeping willow, carved fountain and lantern, with individual asset and paving studies](collection.jpg)
 
 The concept gives the island three distinct colours from a distance. The palace catches the last warm light. Dark evergreen masses frame the western forest and the northeastern ridge. Burgundy crowns punctuate the climb from the harbour to the rose garden. Keep pale stone and the clearest patch of sky around the palace axis. Reserve the warmest small highlights for places a person would stand, such as a bench, doorway or fountain rim.
@@ -31,13 +33,13 @@ The sheet is rendered from the staged mesh files. The top panel studies how the 
 | Old brass | `#A08559` | Thin bands, finials and metal edges. A narrow highlight is enough to suggest a polished surface. |
 | Amber glass | `#F8D7A0` | Lantern panes and future occupied windows. Leave the forest and cliff edges cool. |
 
-**Paving.** Rose setts use concentric fans of cut granite in warm grey, dusty rose and cool slate. Use the three tileable 512 × 512 PNGs as colour, tangent-space OpenGL normal and roughness in a `MaterialVariant` based on Cobblestone. Start at `StudsPerTile = 8`. Keep the original smooth, continuous road collision surface. Paving relief belongs in the normal map. Review the fan size beside an avatar and from both bridge approaches before repeating it across the island.
+**Paving.** The live court uses the native Cobblestone material with shallow, noncolliding fan inlays in pale and rose stone. The three tileable 512 × 512 PNGs remain staged for optional future testing. Keep the continuous collision floor and review the fan size beside an avatar before repeating it across the island.
 
 **Architecture.** The court uses a Loire-inspired steep roofline, slender pinnacles and symmetrical garden axes from the concept. Use recessed stone tracery and limewashed walls in the noble district. Use warmer timber, plaster and shallower eaves in the village. Keep the church silhouette steeper and simpler than the palace. The Vesper lantern is a deliberate later-period accent that can repeat across districts.
 
 **Lighting.** Begin from the island's existing late-afternoon light at 17:16 and its single coastal Atmosphere. Aim for warm lit stone against lavender-grey distance haze. Check that a dark branch is distinct against both the sea and a shaded wall. For the first private sample, use an opaque amber lantern with at most one short-range, unshadowed light near the viewer. Let the lit pane and brass carry the effect at a distance. Evaluate the scene at the phone's lowest graphics setting before adding any post-processing.
 
-**Scale and repetition.** Keep large cliff strata aligned with the headland. Vary their overlap where the coast breaks. Place willow branches at the water and leave air under the crown. Alternate broad foliage and narrow vertical accents along approaches. Preserve the published road widths, building plots and palace sightlines. Visible hero scenery should come from individually reviewed meshes. Native Terrain and simple hidden collision remain useful for walking and streaming.
+**Scale and repetition.** Keep large cliff strata aligned with the headland. Vary their overlap where the coast breaks. Place willow branches at the water and leave air under the crown. Alternate broad foliage and narrow vertical accents along approaches. Preserve the published road widths, building plots and palace sightlines. The native court uses layered geometry for hero details and mostly noncolliding decoration; imported meshes remain optional after a separate mobile review.
 
 ## Credits and changes
 

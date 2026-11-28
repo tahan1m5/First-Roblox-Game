@@ -1,57 +1,38 @@
-name: Prepare private Market Square
+# Keeps previously uploaded asset IDs available without running the retired importer.
+name: Preserve legacy market asset checkpoint
 on:
   workflow_dispatch:
     inputs:
       resume_run:
-        description: Earlier preparation run ID to reuse uploads (optional)
-        required: false
+        description: Previous preparation or checkpoint run ID containing market-import-state
+        required: true
         type: string
 permissions:
   contents: read
   actions: read
-concurrency:
-  group: market-asset-import
-  cancel-in-progress: false
 jobs:
-  prepare:
+  preserve:
     if: github.ref == 'refs/heads/main'
-    environment: roblox-private-test
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          persist-credentials: false
-      - run: bash scripts/setup.sh && bash scripts/check.sh
-      - name: Restore owner upload checkpoint
-        if: inputs.resume_run != ''
+      - name: Copy existing checkpoint without importing assets
         env:
           RUN_ID: ${{ inputs.resume_run }}
           GH_TOKEN: ${{ github.token }}
         run: |
           [[ "$RUN_ID" =~ ^[1-9][0-9]*$ ]]
-          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq '[.path,.head_branch] | join(" ")')" = ".github/workflows/prepare-market.yml main"
+          case "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq .path)" in
+            .github/workflows/prepare-market.yml) ;;
+            *) echo 'Run ID is not a market checkpoint run' >&2; exit 1 ;;
+          esac
+          mkdir -p build
           gh run download "$RUN_ID" -n market-import-state -D build
-      - name: Import approved meshes and images
-        env:
-          ROBLOX_ASSET_IMPORT_KEY: ${{ secrets.ROBLOX_ASSET_IMPORT_KEY }}
-          ROBLOX_CREATOR_TYPE: ${{ vars.ROBLOX_CREATOR_TYPE }}
-          ROBLOX_CREATOR_ID: ${{ vars.ROBLOX_CREATOR_ID }}
-        run: |
-          source scripts/env.sh
-          python3 scripts/prepare-market.py
-      - name: Save resumable asset IDs and operations
-        if: always() && hashFiles('build/import-state.json') != ''
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+          test -s build/import-state.json
+      - name: Save existing upload IDs and operations
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: market-import-state
           path: build/import-state.json
-      - name: Bake and inspect the imported showcase
-        run: bash scripts/build.sh build/market-bindings.json
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: private-market-place
-          path: |
-            build/First-Roblox-Game.rbxl
-            build/market-bindings.json
           if-no-files-found: error
+          retention-days: 90

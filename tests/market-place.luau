@@ -1,59 +1,65 @@
 local fs = require("@lune/fs")
 local r = require("@lune/roblox")
 local process = require("@lune/process")
-local serde = require("@lune/serde")
-local place = r.deserializePlace(fs.readFile(process.args[1]))
-local ids = serde.decode("json", fs.readFile(process.args[2]))
+local place = r.deserializePlace(fs.readFile(assert(process.args[1], "Pass place path")))
 local island = place.Workspace.DarlingKingdomIsland
-local court = island.MarketArtCourt
-assert(court.ModelStreamingMode.Name == "Atomic", "Court must stream as a unit")
-local seen = {}
-local lights = 0
-for _, piece in court:GetChildren() do
-	local expected = assert(ids.models[piece.Name], "Unexpected market piece")
-	assert(
-		piece:IsA("MeshPart") and piece.Anchored and not piece.CanCollide,
-		"Invalid decorative mesh physics"
-	)
-	assert(
-		piece.MeshContent.Uri == "rbxassetid://" .. expected.meshId,
-		"Mesh ID differs from its uploaded package"
-	)
-	local finish = piece:FindFirstChildOfClass("SurfaceAppearance")
-	local atlas = if expected.foliage then "foliage-atlas" else "kingdom-palette"
-	assert(
-		finish.ColorMapContent.Uri == "rbxassetid://" .. ids.images[atlas],
-		"Wrong appearance atlas"
-	)
-	assert(piece.DoubleSided == expected.foliage, "Wrong foliage sidedness")
-	local p = piece.CFrame.Position
-	assert(p.X > 22 and p.X < 80 and p.Z >= 800 and p.Z < 840, "Mesh is outside the reserved court")
-	seen[piece.Name] = true
-	for _, item in piece:GetDescendants() do
-		if item:IsA("PointLight") then
-			lights += 1
-		end
+local court = assert(island:FindFirstChild("MarketArtCourt"), "Market art absent")
+assert(court.ModelStreamingMode == r.Enum.ModelStreamingMode.Atomic, "Court should stream together")
+local floor = island.DistrictReservations.CommonerVillage.MarketSquare.FinishedSurface
+assert(
+	floor.Material == r.Enum.Material.Cobblestone and floor.CanCollide,
+	"Walkable cobblestone absent"
+)
+local count, lamps = 0, 0
+local names = {}
+for _, item in court:GetDescendants() do
+	if item:IsA("MeshPart") or item:IsA("SurfaceAppearance") or item:IsA("MaterialVariant") then
+		error("Court must use native parts")
+	end
+	if item:IsA("Part") then
+		count += 1
+		assert(item.Anchored and not item.CanTouch, "Loose or active court part")
+		assert(
+			item.CFrame.Position.X >= 10 and item.CFrame.Position.X <= 85,
+			"Court outside east square"
+		)
+		assert(
+			item.CFrame.Position.Z >= 794 and item.CFrame.Position.Z <= 843,
+			"Court outside south square"
+		)
+		assert(
+			not item.CanCollide
+				or item.Name == "Foot"
+				or item.Name == "BaseMoulding"
+				or item.Name == "Basin",
+			"Decoration obstructs walking"
+		)
+	end
+	if item:IsA("PointLight") then
+		lamps += 1
+		assert(not item.Shadows and item.Range <= 18, "Mobile light budget exceeded")
+	end
+	if item:IsA("Model") then
+		names[item.Name] = true
 	end
 end
-for name in ids.models do
-	assert(seen[name], name)
-end
-assert(#court:GetChildren() == 12 and lights == 2, "Unexpected instance or light count")
-local floor = island.DistrictReservations.CommonerVillage.MarketSquare.FinishedSurface
-local stone = place.MaterialService:FindFirstChild(floor.MaterialVariant)
 assert(
-	stone.BaseMaterial == floor.Material and stone.StudsPerTile == 8,
-	"Invalid paving material or tile scale"
+	count > 250 and count < 550 and count == court:GetAttribute("PartCount"),
+	"Unexpected market part budget"
 )
-for property, key in
-	{
-		ColorMapContent = "rose-setts-color",
-		NormalMapContent = "rose-setts-normal",
-		RoughnessMapContent = "rose-setts-roughness",
-	}
-do
-	assert(stone[property].Uri == "rbxassetid://" .. ids.images[key], "Wrong paving map")
-end
+assert(
+	lamps == 2
+		and names.PalmetteFountain
+		and names.CarvedBench
+		and names.WineBirch
+		and names.GardenWillow
+		and names.RosePlanters
+		and names.GabledMarketArch,
+	"Missing market details"
+)
 print(
-	"Verified twelve market meshes, shared atlases, lantern lights and paving in the serialized place."
+	string.format(
+		"Verified %d native market parts, cobblestone, two lights, and continuous collision.",
+		count
+	)
 )

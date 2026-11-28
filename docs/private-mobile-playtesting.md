@@ -1,6 +1,6 @@
 # Darling Kingdom private deployment
 
-For the Market Square revision, first run **Prepare private Market Square**. Supply its successful run ID when running **Deploy to private Roblox test**. The ordinary validation artifact contains the island foundation. [Market Square upload, deployment and phone instructions](art/market-playtest.md)
+The native Market Square is included in every ordinary build. The private deployment workflow builds directly from `main`; it needs no external asset import or preparation run. [Market Square review instructions](art/market-playtest.md)
 
 
 Use Codex Cloud to edit, check and build the game. GitHub Actions sends the validated build to Roblox. The Roblox client on each supported device runs the actual game. Your development laptop only needs a browser.

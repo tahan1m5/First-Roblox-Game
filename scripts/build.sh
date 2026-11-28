@@ -3,6 +3,11 @@ set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 source scripts/env.sh
 
+if [[ $# -ne 0 ]]; then
+  printf 'The native Market Square build takes no asset bindings.\n' >&2
+  exit 2
+fi
+
 mkdir -p build
 staging="$(mktemp -d build/.stage.XXXXXXXX)"
 trap 'rm -rf -- "$staging"' EXIT
@@ -16,13 +21,11 @@ test -s "$staging/sourcemap.json"
 printf '\nBuild and inspect Roblox place\n'
 rojo build default.project.json --output "$rojo_place"
 printf '\nPackage static island geometry\n'
-lune run scripts/bake-island.luau "$rojo_place" "$place" "$@"
+lune run scripts/bake-island.luau "$rojo_place" "$place"
 test -s "$place"
 lune run tests/place.luau "$place"
 
-if [[ $# -gt 0 ]]; then
-  lune run tests/market-place.luau "$place" "$1"
-fi
+lune run tests/market-place.luau "$place"
 
 mv -- "$place" build/First-Roblox-Game.rbxl
 printf 'Built build/First-Roblox-Game.rbxl (%s bytes)\n' "$(wc -c < build/First-Roblox-Game.rbxl)"

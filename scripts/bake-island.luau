@@ -27,8 +27,6 @@ IslandParts.build(
 	RoadNetwork.nearest,
 	Clearance.forIsland
 )
-if process.args[3] then
-	local buildCourt = require("./market-showcase")
-	buildCourt(place, process.args[3])
-end
+local buildCourt = require("./market-showcase")
+buildCourt(place)
 fs.writeFile(output, roblox.serializePlace(place))

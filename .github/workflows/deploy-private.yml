@@ -3,10 +3,6 @@ name: Deploy to private Roblox test
 on:
   workflow_dispatch:
     inputs:
-      prepared_run:
-        description: Successful Prepare private Market Square run ID for this main commit
-        required: true
-        type: string
       confirm_private:
         description: I confirmed this is the private test experience
         required: true
@@ -15,7 +11,6 @@ on:
 
 permissions:
   contents: read
-  actions: read
 
 concurrency:
   group: private-roblox-deploy
@@ -44,18 +39,6 @@ jobs:
       - name: Build and inspect Roblox place
         run: bash scripts/build.sh
 
-      - name: Verify provenance and inspect the prepared private place
-        env:
-          RUN_ID: ${{ inputs.prepared_run }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          [[ "$RUN_ID" =~ ^[1-9][0-9]*$ ]]
-          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq '[.path,.head_branch,.head_sha,.conclusion] | join(" ")')" = ".github/workflows/prepare-market.yml main $GITHUB_SHA success"
-          gh run download "$RUN_ID" -n private-market-place -D build/prepared
-          source scripts/env.sh
-          lune run tests/place.luau build/prepared/First-Roblox-Game.rbxl
-          lune run tests/market-place.luau build/prepared/First-Roblox-Game.rbxl build/prepared/market-bindings.json
-          cp build/prepared/First-Roblox-Game.rbxl build/First-Roblox-Game.rbxl
       - name: Publish and verify private Roblox place
         env:
           ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_OPEN_CLOUD_API_KEY }}
