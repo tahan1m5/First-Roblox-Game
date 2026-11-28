@@ -1,0 +1,22 @@
+DARLING WORLD EDITOR
+
+1. Extract the whole ZIP into a folder. On Windows, right-click the ZIP
+   and choose Extract All.
+2. Open Darling-World-Editor.html in Chrome or Edge. You can right-click
+   the HTML file and choose Open with if it opens in the wrong app.
+3. Click Open in the top bar. Choose Darling-Kingdom.snapshot.json from
+   the extracted folder. It may take a moment for the island to appear.
+4. Keep the graphics setting at Low in the bottom right for your first
+   test. Click Market to return to Market Square, or Island to zoom out.
+5. Click an object to edit it. Drag in the viewport to orbit and scroll
+   to zoom. Use Play preview to try walking with WASD or the arrow keys.
+6. Click Save to download a project you can reopen. Keep that project
+   file if you want to continue after closing the browser.
+
+The editor and snapshot work offline. The viewport requires a browser
+with WebGL 2. No development tools or Roblox installation are needed
+for this laptop test.
+
+USER-GUIDE.md has the full editing and saving instructions. You can open
+it in a text editor such as Notepad. COMPATIBILITY.md describes supported
+features and the limits of the browser play preview.

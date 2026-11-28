@@ -1,0 +1,42 @@
+name: Package Darling World Editor
+on:
+  push:
+    branches: ['feature/browser-world-editor']
+    paths:
+      - '.github/workflows/editor-download.yml'
+      - 'editor/cloud/package-standalone.sh'
+      - 'editor/START-HERE.txt'
+permissions:
+  contents: read
+
+jobs:
+  package-editor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Install pinned tools
+        run: |
+          bash scripts/setup.sh
+          npm ci --prefix editor
+      - name: Verify and package the offline editor
+        run: bash editor/cloud/package-standalone.sh
+      - name: Upload the ZIP
+        id: download
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: build/Darling-World-Editor.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+      - name: Link the download from the run summary
+        env:
+          ZIP_URL: ${{ steps.download.outputs.artifact-url }}
+        run: |
+          printf '%s\n\n' "### [Download Darling-World-Editor.zip]($ZIP_URL)" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' 'Extract the ZIP, open Darling-World-Editor.html in your browser, and choose the included snapshot from the Open button. See START-HERE.txt for laptop test instructions.' >> "$GITHUB_STEP_SUMMARY"
