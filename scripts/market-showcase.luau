@@ -90,7 +90,8 @@ local function build(place)
 			color,
 			E.Material.Wood
 		)
-		p.CFrame = C.lookAt((a + b) / 2, b)
+		local up = if math.abs((b - a).Unit.Y) > 0.99 then V.xAxis else V.yAxis
+		p.CFrame = C.lookAt((a + b) / 2, b, up)
 	end
 	-- Fan setts use shallow noncolliding courses on the continuous square floor.
 	local paving = I.new("Model")

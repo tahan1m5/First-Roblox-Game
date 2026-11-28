@@ -29,6 +29,7 @@ Rojo builds the Darling Kingdom place at `build/First-Roblox-Game.rbxl`, the pat
 
 The checked-in folder placeholders keep the Rojo mappings ready as source is added.
 
+- [Darling Kingdom browser world editor](editor/README.md)
 - [Island coordinates and generated map](docs/ISLAND_LAYOUT.md)
 - [Build and privately playtest the native Market Square showcase](docs/art/market-playtest.md)
 - [Environment art collection, palette and specimen sheet](docs/art/README.md)

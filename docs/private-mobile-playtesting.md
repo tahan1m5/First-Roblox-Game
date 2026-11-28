@@ -2,6 +2,8 @@
 
 The native Market Square is included in every ordinary build. The private deployment workflow builds directly from `main`; it needs no external asset import or preparation run. [Market Square review instructions](art/market-playtest.md)
 
+For approved Browser World Editor changes, supply the committed `editor/submissions/*.changes.json` file from `main` in the optional workflow input. The workflow rebuilds and verifies it before publishing. Leave the field blank for a normal game build. [World Editor guide](../editor/README.md)
+
 
 Use Codex Cloud to edit, check and build the game. GitHub Actions sends the validated build to Roblox. The Roblox client on each supported device runs the actual game. Your development laptop only needs a browser.
 

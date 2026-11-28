@@ -8,6 +8,10 @@ on:
         required: true
         type: boolean
         default: false
+      editor_changes:
+        description: Optional approved editor/submissions/*.changes.json file on main
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -37,7 +41,24 @@ jobs:
           python3 -m unittest discover -s tests -p test_publish_private.py
 
       - name: Build and inspect Roblox place
+        if: inputs.editor_changes == ''
         run: bash scripts/build.sh
+
+      - name: Set up Node for a submitted editor build
+        if: inputs.editor_changes != ''
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+
+      - name: Build and inspect approved editor changes
+        if: inputs.editor_changes != ''
+        env:
+          CHANGES_FILE: ${{ inputs.editor_changes }}
+        run: |
+          [[ "$CHANGES_FILE" =~ ^editor/submissions/[A-Za-z0-9._-]+\.changes\.json$ ]]
+          test -f "$CHANGES_FILE" && test ! -L "$CHANGES_FILE"
+          bash editor/cloud/build-world.sh "$CHANGES_FILE"
+          cp build/editor-review/Darling-Kingdom.review.rbxl build/First-Roblox-Game.rbxl
 
       - name: Publish and verify private Roblox place
         env:

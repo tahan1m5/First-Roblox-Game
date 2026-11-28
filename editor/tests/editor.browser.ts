@@ -1,0 +1,93 @@
+import {test,expect} from '@playwright/test';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
+
+const base='../build/Darling-Kingdom.snapshot.json';
+const dest='../build/editor-test';
+test('open Market Square, edit, save, recover, import and export validated changes',async({page})=>{
+  await mkdir(dest,{recursive:true});
+  const errors:string[]=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('/');
+  await page.locator('#file').setInputFiles(base);
+  await expect(page.locator('#project-name')).toHaveText('Darling Kingdom');
+  await expect(page.locator('.empty')).toBeHidden();
+  await expect(page.locator('#triangles')).toHaveText(/Triangles [\d,]+/);
+  await page.getByRole('textbox',{name:'Search objects'}).fill('FlutedStem');
+  await page.getByRole('button',{name:'FlutedStem',exact:true}).click();
+  const x=page.getByRole('spinbutton',{name:'Position X',exact:true});
+  const old=Number(await x.inputValue());
+  await x.fill(String(old+2));
+  await x.press('Tab');
+  await expect(x).toHaveValue(String(old+2));
+  await page.getByRole('button',{name:'Undo',exact:true}).click();
+  await expect(x).toHaveValue(String(old));
+  await page.getByRole('button',{name:'Redo',exact:true}).click();
+  await expect(x).toHaveValue(String(old+2));
+  await page.getByRole('button',{name:'Block',exact:true}).click();
+  await page.getByRole('textbox',{name:'Tags',exact:true}).fill('Garden, Royal');
+  await page.getByRole('textbox',{name:'Tags',exact:true}).press('Tab');
+  await page.getByRole('textbox',{name:'Attributes JSON',exact:true}).fill('{"Style":"Marble","Level":2}');
+  await page.getByRole('textbox',{name:'Attributes JSON',exact:true}).press('Tab');
+  await page.getByRole('button',{name:'Kits',exact:true}).click();
+  await page.getByRole('button',{name:'Limestone arch',exact:true}).click();
+  await expect(page.locator('.selected-label strong')).toHaveText('Limestone arch');
+  await page.getByRole('button',{name:'Lighting',exact:true}).click();
+  await page.getByRole('combobox',{name:'Preset',exact:true}).selectOption('Royal Gold');
+  await expect(page.getByRole('spinbutton',{name:'time',exact:true})).toHaveValue('17.1');
+  await page.locator('#file').setInputFiles('tests/native-model.rbxmx');
+  await expect(page.getByRole('status')).toHaveText(/Imported native-model/);
+  await page.locator('#file').setInputFiles({
+    name:'malicious.rbxmx',mimeType:'application/xml',buffer:Buffer.from('<roblox><Item class="Script"><Properties/></Item></roblox>'),
+  });
+  await expect(page.getByRole('status')).toHaveText(/Unsupported Roblox instance: Script/);
+  const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Save',exact:true}).click()]);
+  await download.saveAs(dest+'/reopen.project.json');
+  await expect(page.getByRole('status')).toHaveText(/saved and downloaded/i);
+  await page.reload();
+  await expect(page.locator('#project-name')).toHaveText('Darling Kingdom');
+  await page.locator('#file').setInputFiles(dest+'/reopen.project.json');
+  const [patch]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export changes'}).click()]);
+  await patch.saveAs(dest+'/browser.changes.json');
+  const changes=JSON.parse(await readFile(dest+'/browser.changes.json','utf8'));
+  expect(changes.added.find((n:{name:string})=>n.name==='Block').tags).toEqual(['Garden','Royal']);
+  expect(changes.added.some((n:{name:string;material:string})=>n.name==='Marble baluster'&&n.material==='Marble')).toBe(true);
+  expect(Object.values(changes.updates)).toContainEqual({position:expect.arrayContaining([old+2,816])});
+  await page.getByRole('button',{name:'Play preview'}).click();
+  await expect(page.locator('#play-controls')).toBeVisible();
+  await page.keyboard.down('w');await page.keyboard.press('Space');await page.waitForTimeout(1450);await page.keyboard.up('w');
+  const metrics=await page.locator('.status').innerText();
+  await writeFile(dest+'/metrics.txt',metrics);
+  await page.getByRole('button',{name:'Change camera'}).click();
+  await page.getByRole('button',{name:'Pause',exact:true}).click();
+  await page.getByRole('button',{name:'Resume',exact:true}).click();
+  await page.getByRole('button',{name:'Exit preview'}).click();
+  await expect(page.locator('#play-controls')).toBeHidden();
+  await page.getByRole('textbox',{name:'Search objects'}).fill('FlutedStem');
+  await page.getByRole('button',{name:'FlutedStem',exact:true}).click();
+  await expect(page.getByRole('spinbutton',{name:'Position X',exact:true})).toHaveValue(String(old+2));
+  await page.screenshot({path:dest+'/market-square.png'});
+  await page.getByRole('button',{name:'Island',exact:true}).click();
+  await page.waitForTimeout(500);
+  await page.screenshot({path:dest+'/whole-island.png'});
+  expect(errors).toEqual([]);
+});
+
+test('portable editor opens a local snapshot without website access',async({page,context})=>{
+  const {execFileSync}=await import('node:child_process');
+  await mkdir(dest,{recursive:true});
+  const target=dest+'/Darling-World-Editor.html';
+  execFileSync('node',['cloud/standalone.mjs',target]);
+  const network:string[]=[];
+  await context.route('**/*',route=>{
+    if(route.request().url().endsWith('/standalone.html'))
+      return route.fulfill({path:target,contentType:'text/html'});
+    network.push(route.request().url());
+    return route.abort();
+  });
+  await page.goto('/standalone.html');
+  await page.locator('#file').setInputFiles(base);
+  await expect(page.locator('.empty')).toBeHidden();
+  await page.getByRole('button',{name:'Sphere',exact:true}).click();
+  await expect(page.locator('.selected-label strong')).toHaveText('Sphere');
+  expect(network).toEqual([]);
+});

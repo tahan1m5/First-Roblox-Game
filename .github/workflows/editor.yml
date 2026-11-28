@@ -1,0 +1,41 @@
+name: Browser world editor checks
+on:
+  push:
+    paths: ['editor/**', 'scripts/market-showcase.luau', '.github/workflows/editor.yml']
+  pull_request:
+    paths: ['editor/**', 'scripts/market-showcase.luau', '.github/workflows/editor.yml']
+  workflow_dispatch:
+    inputs:
+      changes_file:
+        description: Optional committed changes file under editor/submissions/
+        required: false
+        type: string
+permissions:
+  contents: read
+
+jobs:
+  editor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - run: npm ci --prefix editor
+      - run: npm --prefix editor test && npm --prefix editor run build
+      - run: bash scripts/setup.sh && bash editor/cloud/snapshot.sh
+      - run: npx playwright install --with-deps chromium
+        working-directory: editor
+      - run: npm --prefix editor run test:browser
+      - run: bash editor/cloud/build-world.sh build/editor-test/browser.changes.json
+      - name: Validate an explicitly submitted changes file
+        if: inputs.changes_file != ''
+        env:
+          CHANGES_FILE: ${{ inputs.changes_file }}
+        run: |
+          [[ "$CHANGES_FILE" =~ ^editor/submissions/[A-Za-z0-9._-]+\.changes\.json$ ]]
+          test -f "$CHANGES_FILE" && test ! -L "$CHANGES_FILE"
+          bash editor/cloud/build-world.sh "$CHANGES_FILE"
