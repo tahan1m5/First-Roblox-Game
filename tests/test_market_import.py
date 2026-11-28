@@ -36,6 +36,11 @@ class MarketImport(unittest.TestCase):
             self.assertEqual(descriptor["initial"], [1, 2, 3])
             self.assertEqual(descriptor["nativeSize"], [2, 4, 6])
             self.assertEqual(descriptor["orientation"], [1,0,0,0,1,0,0,0,1])
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("model_reader", "scripts/read-roblox-mesh.py")
+            reader = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(reader)
+            self.assertEqual(reader.read(model), descriptor)
 
     def test_external_download_host_rejected(self):
         with patch.object(market.publisher, "request", return_value={"location": "https://untrusted.example/asset"}):

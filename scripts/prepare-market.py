@@ -89,11 +89,19 @@ def extract_mesh(key, model):
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if download.returncode or not path.is_file() or not path.stat().st_size:
             raise ValueError("Model download failed")
-        mesh = subprocess.check_output(["lune", "run", "scripts/extract-market-mesh.luau", str(path)], text=True).strip()
-        descriptor = json.loads(mesh)
-        if not re.fullmatch(r"[1-9]\d*", descriptor["meshId"]):
-            raise ValueError("Invalid mesh ID inside model")
-        return descriptor
+        attempts = [
+            ["lune", "run", "scripts/extract-market-mesh.luau", str(path)],
+            ["python3", "scripts/read-roblox-mesh.py", str(path)],
+        ]
+        for command in attempts:
+            result = subprocess.run(command, text=True, capture_output=True, check=False)
+            if result.returncode == 0:
+                descriptor = json.loads(result.stdout.strip())
+                if not re.fullmatch(r"[1-9]\d*", descriptor["meshId"]):
+                    raise ValueError("Invalid mesh ID inside model")
+                return descriptor
+        raise ValueError("Imported Roblox model could not be inspected with either model reader. "
+                         "Check its format in the preparation job and preserve the import checkpoint.")
 
 
 def main():
@@ -123,7 +131,11 @@ def main():
         if path.suffix == ".png":
             bindings["images"][path.stem] = asset
         else:
-            bindings["models"][path.stem] = dict(geometry(entry), modelId=asset, **extract_mesh(key, asset))
+            record = state["uploads"][entry["sha256"]]
+            if "descriptor" not in record:
+                record["descriptor"] = extract_mesh(key, asset)
+                save(CHECKPOINT, state)
+            bindings["models"][path.stem] = dict(geometry(entry), modelId=asset, **record["descriptor"])
     if pending:
         raise ValueError("Resume this run after moderation: " + ", ".join(pending))
     save(Path("build/market-bindings.json"), bindings)
